@@ -11,9 +11,8 @@ const schema = new Schema({
   expiresAt: Date
 }, { timestamps: true });
 
-schema.pre('validate', function (next) {
+schema.pre('validate', function () {
   this.isActive = ['pending', 'confirmed'].includes(this.status);
-  next();
 });
 
 // Chống đặt trùng: mỗi (sân, ngày, giờ) chỉ có tối đa 1 booking đang hoạt động
