@@ -88,7 +88,34 @@ router.get('/bookings/mine', requireLogin, wrap(async (req, res) => {
     require('../services/tournamentService').myRegistrations(req.session.user.id),
     require('../services/coachService').mySessions(req.session.user.id)
   ]);
-  res.render('bookings/mine', { title: 'Lịch của tôi', list: list.map((b) => ({ ...b, hasMatch: withMatch.has(String(b._id)) })), regs, lessons, nowDate: T.nowVN().date, levels: C.LEVELS });
+  const reservations = await require('../services/shopService').myReservations(req.session.user.id);
+
+  // Gộp các giờ đặt liền nhau (cùng group) thành một lượt, rồi tách Sắp tới / Đã qua.
+  const groups = new Map();
+  for (const b of list) {
+    const key = b.group || String(b._id);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push({ ...b, hasMatch: withMatch.has(String(b._id)) });
+  }
+  const now = Date.now();
+  const upcoming = [], past = [];
+  for (const items of groups.values()) {
+    items.sort((a, b) => a.startHour - b.startHour);
+    const f = items[0], last = items[items.length - 1];
+    const g = {
+      ...f, items, from: f.startHour, to: last.startHour + 1,
+      price: items.reduce((s, x) => s + (x.price || 0), 0),
+      isGroup: items.length > 1,
+      canCancel: items.every((x) => x.canCancel),
+      hasMatch: items.some((x) => x.hasMatch)
+    };
+    const ended = T.slotStart(f.date, g.to).getTime() <= now;
+    if (['pending', 'confirmed'].includes(f.status) && !ended) upcoming.push(g); else past.push(g);
+  }
+  upcoming.sort((a, b) => a.date.localeCompare(b.date) || a.from - b.from);
+  past.sort((a, b) => b.date.localeCompare(a.date) || b.from - a.from);
+
+  res.render('bookings/mine', { title: 'Lịch của tôi', upcoming, past, regs, lessons, reservations, nowDate: T.nowVN().date, levels: C.LEVELS });
 }));
 
 router.get('/bookings/:id/checkout', requireLogin, wrap(async (req, res) => {

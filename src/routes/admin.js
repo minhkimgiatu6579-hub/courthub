@@ -177,6 +177,37 @@ router.post('/checkin/:code', wrap(async (req, res) => {
 }));
 
 // ---------- Nhật ký email ----------
+// ---------- Cửa hàng vợt: phiếu giữ hàng và tồn kho ----------
+const shop = require('../services/shopService');
+const Product = require('../models/Product');
+const RES_STATUS = { reserved: 'Đang giữ', picked: 'Đã nhận', cancelled: 'Đã hủy' };
+
+router.get('/shop', wrap(async (req, res) => {
+  const status = RES_STATUS[req.query.status] ? req.query.status : 'reserved';
+  const branch = mongoose.isValidObjectId(req.query.branch) ? req.query.branch : '';
+  const [list, products, branches, counts] = await Promise.all([
+    shop.listReservations({ status, branch }),
+    Product.find().sort({ sport: 1, brand: 1, name: 1 }).lean(),
+    Branch.find().sort({ name: 1 }).lean(),
+    require('../models/Reservation').aggregate([{ $group: { _id: '$status', n: { $sum: 1 } } }])
+  ]);
+  const count = Object.fromEntries(counts.map((c) => [c._id, c.n]));
+  res.render('admin/shop', { title: 'Cửa hàng vợt', list, products, branches, status, branch, count, RES_STATUS });
+}));
+
+const shopAction = (fn, msg) => wrap(async (req, res) => {
+  try { await fn(req); req.flash('success', msg); }
+  catch (err) { if (!err.status || err.status >= 500) throw err; req.flash('danger', err.message); }
+  const back = req.get('referer');
+  let to = '/admin/shop';
+  try { const u = new URL(back); if (u.host === req.get('host')) to = u.pathname + u.search; } catch (e) { /* bỏ qua */ }
+  res.redirect(to);
+});
+
+router.post('/reservations/:id/picked', shopAction((req) => shop.markPicked(req.params.id), 'Đã ghi nhận khách nhận vợt.'));
+router.post('/reservations/:id/cancel', shopAction((req) => shop.cancelReservation(req.params.id, req.session.user), 'Đã hủy phiếu và trả vợt về kho.'));
+router.post('/products/:id/stock', shopAction((req) => shop.setStock(req.params.id, req.body.stock), 'Đã cập nhật tồn kho.'));
+
 router.get('/emails', wrap(async (req, res) => {
   const list = await require('../models/EmailLog').find().sort({ createdAt: -1 }).limit(100).lean();
   const mode = process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD ? 'Gmail' : process.env.SMTP_HOST ? 'SMTP' : 'Hộp thư thử (Ethereal)';

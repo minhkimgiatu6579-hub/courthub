@@ -455,3 +455,24 @@ footer.site a:hover { color: var(--ink); }
 .qr-box svg { width: 100%; height: 100%; display: block; }
 .code-chip { font-family: var(--head); font-weight: 700; letter-spacing: .1em; text-decoration: none; color: var(--ink) !important; }
 .code-chip:hover { border-color: var(--accent); }
+
+/* Menu tài khoản và menu gập trên điện thoại nằm trong thanh menu trong suốt của trang chủ:
+   đặt lại bộ màu theo giao diện để chữ không bị trùng màu nền. */
+[data-bs-theme=light] .topbar.overlay .dropdown-menu,
+[data-bs-theme=light] .topbar.overlay .navbar-collapse.show,
+[data-bs-theme=light] .topbar.overlay .navbar-collapse.collapsing {
+  --ink: #15241a; --line: #e2dccb; --surface-2: #f2eee3; --accent: #1f3d26; --accent-hover: #2b5233; --accent-ink: #f4f1e8;
+}
+[data-bs-theme=dark] .topbar.overlay .dropdown-menu,
+[data-bs-theme=dark] .topbar.overlay .navbar-collapse.show,
+[data-bs-theme=dark] .topbar.overlay .navbar-collapse.collapsing {
+  --ink: #f2f4ec; --line: #354231; --surface-2: #2a3626; --accent: #d4e030; --accent-hover: #e1ec52; --accent-ink: #18200f;
+}
+.topbar .dropdown-menu .dropdown-item, .topbar .dropdown-menu .dropdown-header { color: var(--ink); }
+.topbar .dropdown-menu .dropdown-header { opacity: .7; }
+
+/* Lịch của tôi: lượt đã qua thu gọn, nhạt hơn */
+.past-list > summary { cursor: pointer; color: var(--muted); font-weight: 600; font-family: var(--head); list-style: none; padding: .7rem 1rem; border: 1px dashed var(--line); border-radius: 12px; }
+.past-list > summary::-webkit-details-marker { display: none; }
+.past-list[open] > summary { color: var(--ink); }
+.list-card.is-past { opacity: .72; }

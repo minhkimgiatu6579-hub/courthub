@@ -53,6 +53,11 @@ router.post('/tournaments/:slug/register', requireLogin, action(async (req) => {
   return 'Đăng ký đội thành công! Hẹn gặp bạn ở giải.';
 }, (req) => `/tournaments/${encodeURIComponent(req.params.slug)}`));
 
+router.post('/reservations/:id/cancel', requireLogin, action(async (req) => {
+  await require('../services/shopService').cancelReservation(req.params.id, req.session.user);
+  return 'Đã hủy giữ vợt.';
+}, '/bookings/mine#vot'));
+
 router.post('/registrations/:id/cancel', requireLogin, action(async (req) => {
   await tour.cancelRegistration(req.params.id, req.session.user.id);
   return 'Đã hủy đăng ký đội.';

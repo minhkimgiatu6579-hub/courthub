@@ -1,0 +1,75 @@
+extends ../layout
+block content
+  .page-head
+    .eyebrow Quản trị
+    h1 Cửa hàng vợt
+    p.lead-soft Khách giữ vợt trên web, đến quầy nhận và trả tiền. Đánh dấu "Đã nhận" khi giao vợt, hoặc hủy để trả vợt về kho.
+  +adminNav('/admin/shop')
+
+  h2.h4.mb-3 Phiếu giữ hàng
+  form.d-flex.flex-wrap.gap-2.align-items-center.mb-3(method='get', action='/admin/shop', data-autosubmit)
+    .brand-tabs
+      each label, key in RES_STATUS
+        a(href='/admin/shop?status=' + key + (branch ? '&branch=' + branch : ''), class=status === key ? 'on' : '') #{label} (#{count[key] || 0})
+    input(type='hidden', name='status', value=status)
+    select.form-select.w-auto.ms-auto(name='branch')
+      option(value='') Tất cả chi nhánh
+      each b in branches
+        option(value=String(b._id), selected=String(b._id) === branch) #{b.name}
+  if !list.length
+    .card-ui.p-4.text-muted.mb-5 Không có phiếu nào ở mục này.
+  else
+    .table-responsive.card-ui.mb-5
+      table.table.align-middle.mb-0
+        thead
+          tr
+            th Ngày giữ
+            th Khách
+            th Vợt
+            th Nhận tại
+            th.text-end Giá
+            th
+        tbody
+          each r in list
+            tr
+              td.text-nowrap.small #{new Date(r.createdAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short' })}
+              td
+                b #{r.user ? r.user.name : 'Đã xóa'}
+                .small.text-muted #{r.user ? r.user.email : ''}#{r.user && r.user.phone ? ' · ' + r.user.phone : ''}
+              td
+                | #{r.product ? r.product.name : 'Sản phẩm đã xóa'}
+                .small.text-muted #{r.product ? r.product.brand : ''}
+              td.small #{r.branch ? r.branch.name.replace('CourtHub ', '') : ''}
+              td.text-end.price #{r.product ? money(r.product.price) : ''}
+              td.text-end.text-nowrap
+                if r.status === 'reserved'
+                  form.d-inline(method='post', action='/admin/reservations/' + r._id + '/picked')
+                    button.btn.btn-sm.btn-accent(type='submit') Đã nhận
+                  form.d-inline.ms-1(method='post', action='/admin/reservations/' + r._id + '/cancel', data-confirm='Hủy phiếu này và trả vợt về kho?')
+                    button.btn.btn-sm.btn-outline-danger(type='submit') Hủy
+                else
+                  span.badge-status(class=r.status === 'picked' ? 'st-ok' : 'st-off') #{RES_STATUS[r.status]}
+
+  h2.h4.mb-3 Tồn kho
+  .table-responsive.card-ui
+    table.table.align-middle.mb-0
+      thead
+        tr
+          th Vợt
+          th Môn
+          th.text-end Giá
+          th(style='width:220px') Tồn kho
+      tbody
+        each p in products
+          tr
+            td
+              b #{p.name}
+              .small.text-muted #{p.brand}
+            td.small #{C.SPORTS[p.sport]}
+            td.text-end.price #{money(p.price)}
+            td
+              form.d-flex.gap-2.align-items-center(method='post', action='/admin/products/' + p._id + '/stock')
+                input.form-control.form-control-sm(type='number', name='stock', min='0', max='999', value=p.stock, style='width:90px', class=p.stock === 0 ? 'border-danger' : '')
+                button.btn.btn-sm.btn-ghost(type='submit') Lưu
+                if p.stock === 0
+                  span.small.text-danger Hết

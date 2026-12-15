@@ -94,5 +94,5 @@ mixin tourCard(t)
 
 mixin adminNav(active)
   .brand-tabs.mb-4
-    each item in [['/admin', 'Dashboard'], ['/admin/bookings', 'Lượt đặt'], ['/admin/courts', 'Sân'], ['/admin/tournaments', 'Giải đấu'], ['/admin/coaches', 'Huấn luyện viên'], ['/admin/checkin', 'Check-in'], ['/admin/emails', 'Email']]
+    each item in [['/admin', 'Dashboard'], ['/admin/bookings', 'Lượt đặt'], ['/admin/courts', 'Sân'], ['/admin/tournaments', 'Giải đấu'], ['/admin/coaches', 'Huấn luyện viên'], ['/admin/shop', 'Cửa hàng'], ['/admin/checkin', 'Check-in'], ['/admin/emails', 'Email']]
       a(href=item[0], class=active === item[0] ? 'on' : '') #{item[1]}

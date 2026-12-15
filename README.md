@@ -1,3 +1,13 @@
+---
+title: CourtHub
+emoji: 🏸
+colorFrom: green
+colorTo: yellow
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # CourtHub – Smart Court Booking, Weather-aware Assistant & Analytics Platform
 
 Web đặt sân cầu lông, pickleball, bóng đá mini cho cụm 3 chi nhánh, 24 sân.

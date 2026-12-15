@@ -4,41 +4,58 @@ block content
     .eyebrow Tài khoản
     h1 Lịch của tôi
   .tabs-pill
-    a(href='#san') Đặt sân (#{list.filter((b) => b.status !== 'cancelled').length})
+    a(href='#san') Sắp tới (#{upcoming.length})
+    a(href='#da-qua') Đã qua (#{past.length})
     a(href='#giai') Giải đấu (#{regs.length})
     a(href='#hlv') Buổi học (#{lessons.filter((l) => l.isActive).length})
+    a(href='#vot') Vợt đã giữ (#{reservations.filter((r) => r.status === 'reserved').length})
+
+  mixin bookingCard(g, isPast)
+    .card-ui.list-card(class=isPast ? 'is-past' : '')
+      .when
+        b #{g.from}h
+        small #{g.date.slice(8)}/#{g.date.slice(5, 7)}
+      .info
+        h3 #{g.court.name}
+        .meta-row
+          span #{g.court.branch.name.replace('CourtHub ', '')}
+          span #{WEEKDAYS[new Date(g.date + 'T00:00:00Z').getUTCDay()]}, #{g.from}h - #{g.to}h#{g.isGroup ? ' (' + g.items.length + ' giờ)' : ''}
+          span.price #{money(g.price)}
+      .acts
+        if g.code && g.status === 'confirmed'
+          a.badge-line.code-chip(href='/bookings/' + g._id + '/checkout', title='Xem mã QR') #{g.code}
+        case g.status
+          when 'confirmed': span.badge-status(class=g.checkedInAt ? 'st-live' : 'st-ok') #{g.checkedInAt ? 'Đã check-in' : (isPast ? 'Đã chơi' : 'Đã xác nhận')}
+          when 'pending': span.badge-status.st-wait Đang giữ chỗ
+          when 'cancelled': span.badge-status.st-off Đã hủy
+          default: span.badge-status.st-off Hết hạn
+        if !isPast
+          if g.status === 'pending'
+            a.btn.btn-sm.btn-accent(href='/bookings/' + g._id + '/checkout') Thanh toán
+          if g.status === 'confirmed' && !g.hasMatch
+            button.btn.btn-sm.btn-ghost(type='button', data-match=g._id) Đăng kèo
+          if g.hasMatch
+            span.badge-line Đã có kèo
+          if g.canCancel
+            button.btn.btn-sm.btn-outline-danger(type='button', data-cancel=g._id, data-group=g.isGroup ? '1' : '') Hủy
 
   section#san.mb-5
-    h2.h4.mb-3 Lượt đặt sân
-    if !list.length
-      .card-ui.p-4.text-muted Bạn chưa đặt sân nào. #[a(href='/courts') Xem danh sách sân]
-    each b in list
-      .card-ui.list-card
-        .when
-          b #{b.startHour}h
-          small #{b.date.slice(8)}/#{b.date.slice(5, 7)}
-        .info
-          h3 #{b.court.name}
-          .meta-row
-            span #{b.court.branch.name.replace('CourtHub ', '')}
-            span #{WEEKDAYS[new Date(b.date + 'T00:00:00Z').getUTCDay()]}, #{b.startHour}h - #{b.startHour + 1}h
-            span.price #{money(b.price)}
-        .acts
-          if b.code && b.status === 'confirmed'
-            a.badge-line.code-chip(href='/bookings/' + b._id + '/checkout', title='Xem mã QR') #{b.code}
-          case b.status
-            when 'confirmed': span.badge-status(class=b.checkedInAt ? 'st-live' : 'st-ok') #{b.checkedInAt ? 'Đã check-in' : 'Đã xác nhận'}
-            when 'pending': span.badge-status.st-wait Đang giữ chỗ
-            when 'cancelled': span.badge-status.st-off Đã hủy
-            default: span.badge-status.st-off Hết hạn
-          if b.status === 'pending'
-            a.btn.btn-sm.btn-accent(href='/bookings/' + b._id + '/checkout') Thanh toán
-          if b.status === 'confirmed' && b.date >= nowDate && !b.hasMatch
-            button.btn.btn-sm.btn-ghost(type='button', data-match=b._id) Đăng kèo
-          if b.hasMatch
-            span.badge-line Đã có kèo
-          if b.canCancel
-            button.btn.btn-sm.btn-outline-danger(type='button', data-cancel=b._id) Hủy
+    h2.h4.mb-3 Sắp tới
+    if !upcoming.length
+      .card-ui.p-4.text-muted Bạn chưa có lịch sắp tới. #[a(href='/courts') Đặt sân ngay]
+    each g in upcoming
+      +bookingCard(g, false)
+
+  section#da-qua.mb-5
+    h2.h4.mb-3 Đã qua
+    if !past.length
+      .card-ui.p-4.text-muted Chưa có lượt nào.
+    else
+      details.past-list
+        summary Xem #{past.length} lượt đã qua, đã hủy hoặc hết hạn
+        .mt-3
+          each g in past
+            +bookingCard(g, true)
 
   section#giai.mb-5
     h2.h4.mb-3 Giải đấu đã đăng ký
@@ -87,6 +104,32 @@ block content
           if l.isActive && l.date >= nowDate
             form.m-0(method='post', action='/lessons/' + l._id + '/cancel', data-confirm='Hủy buổi học này?')
               button.btn.btn-sm.btn-outline-danger(type='submit') Hủy
+
+  section#vot.mb-5
+    h2.h4.mb-3 Vợt đã giữ
+    if !reservations.length
+      .card-ui.p-4.text-muted Bạn chưa giữ cây vợt nào. #[a(href='/shop') Xem cửa hàng vợt]
+    each r in reservations
+      .card-ui.list-card
+        .when
+          b #{new Date(r.createdAt).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit' })}
+          small Ngày giữ
+        .info
+          h3 #{r.product ? r.product.name : 'Sản phẩm đã ngừng bán'}
+          .meta-row
+            if r.product
+              span #{r.product.brand}
+            span Nhận tại #{r.branch ? r.branch.name.replace('CourtHub ', '') : ''}
+            if r.product
+              span.price #{money(r.product.price)}
+        .acts
+          case r.status
+            when 'reserved': span.badge-status.st-wait Chờ nhận tại quầy
+            when 'picked': span.badge-status.st-ok Đã nhận
+            default: span.badge-status.st-off Đã hủy
+          if r.status === 'reserved'
+            form.m-0(method='post', action='/reservations/' + r._id + '/cancel', data-confirm='Hủy giữ cây vợt này?')
+              button.btn.btn-sm.btn-outline-danger(type='submit') Hủy giữ
 
   .modal.fade#matchModal(tabindex='-1')
     .modal-dialog.modal-dialog-centered

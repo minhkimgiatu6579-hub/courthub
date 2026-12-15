@@ -1,7 +1,8 @@
 (function () {
   document.querySelectorAll('[data-cancel]').forEach((b) => b.addEventListener('click', async () => {
     if (!confirm('Bạn chắc chắn muốn hủy lượt đặt này?')) return;
-    try { await api('/api/bookings/' + b.dataset.cancel, { method: 'DELETE' }); location.reload(); }
+    const q = b.dataset.group === '1' ? '?group=1' : '';
+    try { await api('/api/bookings/' + b.dataset.cancel + q, { method: 'DELETE' }); location.reload(); }
     catch (e) { toast(e.message, true); }
   }));
 
