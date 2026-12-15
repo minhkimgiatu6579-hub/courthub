@@ -22,7 +22,8 @@ app.set('view engine', 'pug');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+// File tĩnh nằm ở thư mục public/ ngoài cùng (Vercel phục vụ thư mục này qua CDN; chạy trên máy thì Express phục vụ).
+app.use(express.static(path.join(__dirname, '..', 'public')));
 
 // Chặn yêu cầu ghi (POST/DELETE...) đến từ trang web khác: Origin phải trùng host của web.
 function sameOriginOnly(req, res, next) {

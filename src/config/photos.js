@@ -25,7 +25,7 @@ const path = require('path');
 // Chỉ dùng ảnh tự thêm nếu file có thật (kiểm tra một lần, lưu lại) để tránh lỗi 404 thừa
 const seen = new Map();
 const local = (rel) => {
-  if (!seen.has(rel)) seen.set(rel, fs.existsSync(path.join(__dirname, '..', 'public', rel)));
+  if (!seen.has(rel)) seen.set(rel, fs.existsSync(path.join(__dirname, '..', '..', 'public', rel)));
   return seen.get(rel) ? rel : null;
 };
 const layers = (...urls) => urls.filter(Boolean).map((u) => `url(${u})`).join(', ');
