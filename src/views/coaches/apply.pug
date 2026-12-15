@@ -1,0 +1,54 @@
+extends ../layout
+block content
+  .row.justify-content-center
+    .col-lg-8
+      .page-head
+        .eyebrow Huấn luyện viên
+        h1 Đăng ký làm huấn luyện viên
+        p.lead-soft Bạn tập trung giảng dạy, CourtHub chuẩn bị sân và học viên. Hồ sơ được phản hồi trong 24 giờ.
+      if existing && existing.status === 'approved'
+        .alert.alert-success Bạn đã là huấn luyện viên. #[a(href='/coach/inbox') Mở lịch dạy]
+      else if existing && existing.status === 'pending'
+        .alert.alert-secondary Hồ sơ của bạn đang chờ duyệt. Chúng tôi sẽ phản hồi sớm.
+      else
+        if existing && existing.status === 'rejected'
+          .alert.alert-danger Hồ sơ trước chưa được duyệt. Bạn có thể bổ sung và gửi lại.
+        form.card-ui.p-4(method='post', action='/coaches/apply')
+          .row.g-3
+            .col-md-6
+              label.form-label(for='name') Họ tên
+              input.form-control#name(name='name', value=form.name, required, minlength='2')
+            .col-md-6
+              label.form-label(for='phone') Số điện thoại
+              input.form-control#phone(name='phone', value=form.phone, required, inputmode='tel', pattern='0[0-9]{9}', placeholder='0901234567')
+            .col-md-6
+              label.form-label Môn dạy
+              each label, key in C.SPORTS
+                .form-check
+                  input.form-check-input(type='checkbox', name='sports', value=key, id='sp-' + key, checked=(form.sports || []).includes(key))
+                  label.form-check-label(for='sp-' + key) #{label}
+            .col-md-6
+              label.form-label Trình độ học viên
+              each label, key in levels
+                .form-check
+                  input.form-check-input(type='checkbox', name='levels', value=key, id='lv-' + key, checked=(form.levels || []).includes(key))
+                  label.form-check-label(for='lv-' + key) #{label}
+            .col-md-4
+              label.form-label(for='branch') Chi nhánh dạy
+              select.form-select#branch(name='branch', required)
+                each b in branches
+                  option(value=String(b._id), selected=String(form.branch) === String(b._id)) #{b.name}
+            .col-md-4
+              label.form-label(for='pricePerHour') Học phí (đ/giờ)
+              input.form-control#pricePerHour(type='number', name='pricePerHour', value=form.pricePerHour || 250000, min='50000', max='2000000', step='10000', required)
+            .col-md-4
+              label.form-label(for='experienceYears') Số năm kinh nghiệm
+              input.form-control#experienceYears(type='number', name='experienceYears', value=form.experienceYears || 1, min='0', max='50')
+            .col-12
+              label.form-label(for='bio') Giới thiệu ngắn
+              textarea.form-control#bio(name='bio', rows='3', maxlength='500', placeholder='Phong cách dạy, thành tích, đối tượng phù hợp')= form.bio || ''
+            .col-12
+              label.form-label(for='certificates') Chứng chỉ (không bắt buộc)
+              input.form-control#certificates(name='certificates', value=form.certificates, maxlength='200')
+            .col-12
+              button.btn.btn-accent.btn-lg(type='submit') Gửi hồ sơ

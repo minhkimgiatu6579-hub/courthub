@@ -1,0 +1,32 @@
+extends layout
+block content
+  .page-head
+    .eyebrow Bảng giờ
+    h1 Giờ trống của tất cả sân
+    p.lead-soft Toàn bộ lịch sân trong một khung nhìn. Ô còn trống, bạn đặt được ngay.
+  .card-ui.p-3.mb-3.row.g-2.align-items-end
+    .col-md-3
+      label.form-label.small Ngày
+      input.form-control#bDate(type='date', value=today, min=today, max=maxDate)
+    .col-md-3
+      label.form-label.small Chi nhánh
+      select.form-select#bBranch
+        option(value='') Tất cả
+        each b in branches
+          option(value=b._id) #{b.name}
+    .col-md-3
+      label.form-label.small Môn
+      select.form-select#bSport
+        option(value='') Tất cả
+        each label, key in C.SPORTS
+          option(value=key) #{label}
+    .col-md-3.small.text-muted
+      span#bCount
+  .board-wrap
+    table.board#board
+  .legend.mt-3
+    span #[i.lg-free] Giờ trống (giá nghìn đồng)
+    span #[i.lg-booked] Đã đặt hoặc đã qua
+    span #[i.lg-hold] Đang giữ chỗ
+block scripts
+  script(src='/js/board.js')

@@ -1,0 +1,44 @@
+extends ../layout
+block content
+  .row.justify-content-center
+    .col-lg-7
+      .card-ui.p-4
+        h3.mb-3 #{isNew ? 'Thêm sân' : 'Sửa sân'}
+        if error
+          .alert.alert-danger.py-2 #{error}
+        form.row.g-3(method='post', action=isNew ? '/admin/courts' : '/admin/courts/' + court._id)
+          .col-12
+            label.form-label Tên sân
+            input.form-control(name='name', value=court.name, required)
+          .col-md-6
+            label.form-label Chi nhánh
+            select.form-select(name='branch', required)
+              each b in branches
+                option(value=b._id, selected=String(b._id) === String(court.branch)) #{b.name}
+          .col-md-6
+            label.form-label Môn
+            select.form-select(name='sport')
+              each label, key in C.SPORTS
+                option(value=key, selected=key === court.sport) #{label}
+          .col-md-6
+            label.form-label Giá thường (đ/giờ)
+            input.form-control(type='number', name='pricePerHour', value=court.pricePerHour, min='0', required)
+          .col-md-6
+            label.form-label Giá cao điểm (đ/giờ)
+            input.form-control(type='number', name='peakPrice', value=court.peakPrice, min='0', required)
+          .col-md-4
+            label.form-label Giờ mở cửa
+            input.form-control(type='number', name='openHour', value=court.openHour, min='0', max='23', required)
+          .col-md-4
+            label.form-label Giờ đóng cửa
+            input.form-control(type='number', name='closeHour', value=court.closeHour, min='1', max='24', required)
+          .col-md-4
+            label.form-label Ảnh
+            input.form-control(name='image', value=court.image)
+          .col-12
+            .form-check
+              input.form-check-input#indoor(type='checkbox', name='indoor', checked=court.indoor)
+              label.form-check-label(for='indoor') Sân trong nhà
+          .col-12
+            button.btn.btn-primary(type='submit') Lưu
+            a.btn.btn-link(href='/admin/courts') Hủy

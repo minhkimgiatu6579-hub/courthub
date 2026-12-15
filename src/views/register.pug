@@ -1,0 +1,24 @@
+extends layout
+block content
+  .row.justify-content-center
+    .col-md-5
+      .card-ui.p-4
+        h2.mb-3 Đăng ký
+        if error
+          .alert.alert-danger.py-2 #{error}
+        form(method='post', action='/register')
+          .mb-3
+            label.form-label Họ tên
+            input.form-control(name='name', value=form.name, required)
+          .mb-3
+            label.form-label Email
+            input.form-control(type='email', name='email', value=form.email, required)
+          .mb-3
+            label.form-label Số điện thoại (không bắt buộc)
+            input.form-control(name='phone', value=form.phone)
+          .mb-3
+            label.form-label Mật khẩu (ít nhất 6 ký tự)
+            input.form-control(type='password', name='password', minlength='6', required)
+          button.btn.btn-primary.w-100(type='submit') Tạo tài khoản
+        p.text-muted.small.mt-3.mb-0 Đã có tài khoản? 
+          a(href='/login') Đăng nhập

@@ -1,0 +1,45 @@
+extends ../layout
+block content
+  .page-head
+    .eyebrow Quản trị
+  +adminNav('/admin/bookings')
+  .d-flex.justify-content-between.align-items-center.flex-wrap.gap-2.mb-3
+    h2.mb-0 Tất cả lượt đặt
+    form.d-flex.gap-2(method='get')
+      input.form-control.form-control-sm(type='date', name='date', value=date)
+      button.btn.btn-sm.btn-primary(type='submit') Lọc
+      a.btn.btn-sm.btn-outline-secondary(href='/admin/bookings') Bỏ lọc
+  p.text-muted.small #{list.length} lượt đặt (tối đa 300)
+  .table-responsive.card-ui
+    table.table.align-middle.mb-0
+      thead
+        tr
+          th Ngày
+          th Giờ
+          th Sân
+          th Khách
+          th Giá
+          th Trạng thái
+          th
+      tbody
+        each b in list
+          tr
+            td #{fmtDate(b.date)}
+            td #{b.startHour}h
+            td #{b.court.name}
+            td #{b.user.name}
+              .small.text-muted #{b.user.email}
+            td #{money(b.price)}
+            td
+              if b.code
+                a.badge-line.code-chip.me-1(href='/admin/checkin?code=' + b.code) #{b.code}
+              case b.status
+                when 'confirmed': span.badge-status(class=b.checkedInAt ? 'st-live' : 'st-ok') #{b.checkedInAt ? 'Đã check-in' : 'Đã xác nhận'}
+                when 'pending': span.badge-status.st-wait Giữ chỗ
+                when 'cancelled': span.badge-status.st-off Đã hủy
+                default: span.badge-status.st-off Hết hạn
+            td.text-end
+              if b.isActive
+                button.btn.btn-sm.btn-outline-danger(type='button', data-cancel=b._id) Hủy
+block scripts
+  script(src='/js/admin-bookings.js')

@@ -1,0 +1,29 @@
+extends ../layout
+block content
+  .page-head
+    .eyebrow Quản trị
+    h1 Giải đấu
+  +adminNav('/admin/tournaments')
+  .d-flex.justify-content-end.mb-3
+    a.btn.btn-accent(href='/admin/tournaments/new') + Tạo giải đấu
+  .table-responsive.card-ui
+    table.table.align-middle.mb-0
+      thead
+        tr
+          th Giải
+          th Môn
+          th Thời gian
+          th Đội
+          th Trạng thái
+          th
+      tbody
+        each t in list
+          tr
+            td
+              a(href='/tournaments/' + t.slug, style='color:inherit;font-weight:600') #{t.name}
+              .small.text-muted #{t.branch.name}#{t.internal ? ' · nội bộ' : ''}#{t.featured ? ' · nổi bật' : ''}
+            td #{C.SPORTS[t.sport]}
+            td.text-nowrap #{fmtDate(t.startDate)}
+            td #{t.teamsCount}/#{t.maxTeams}
+            td: +statusBadge(t.state)
+            td.text-end: a.btn.btn-sm.btn-ghost(href='/admin/tournaments/' + t._id + '/edit') Sửa

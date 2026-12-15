@@ -1,10 +1,139 @@
+include mixins
 doctype html
-html(lang='vi')
+html(lang='vi', data-bs-theme='dark')
   head
     meta(charset='utf-8')
     meta(name='viewport', content='width=device-width, initial-scale=1')
-    title= title
-    link(href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css', rel='stylesheet')
+    title #{title} · CourtHub
+    script.
+      try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-bs-theme', t); } catch (e) {}
+    link(rel='preconnect', href='https://fonts.googleapis.com')
+    link(rel='preconnect', href='https://fonts.gstatic.com', crossorigin)
+    link(href='https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap', rel='stylesheet')
+    link(href='/vendor/bootstrap.min.css', rel='stylesheet')
+    link(href='/vendor/leaflet/leaflet.css', rel='stylesheet')
+    link(rel='stylesheet', href='/css/theme.css')
+    block head
   body
-    main.container.py-5
-      block content
+    header.topbar(class=path === '/' ? 'overlay' : '')#topbar
+      nav.navbar.navbar-expand-xl
+        .container
+          a.brand(href='/')
+            +brandMark
+            span Court#[span.hl Hub]
+          .d-flex.align-items-center.gap-2.d-xl-none
+            a.btn.btn-accent.btn-sm(href='/courts') Đặt sân ngay
+            button.navbar-toggler(type='button', data-bs-toggle='collapse', data-bs-target='#mainNav', aria-controls='mainNav', aria-expanded='false', aria-label='Mở menu')
+              +icon('menu')
+          .collapse.navbar-collapse#mainNav
+            ul.navbar-nav.mx-auto
+              li.nav-item: a.nav-link(href='/courts', class=path.startsWith('/courts') ? 'active' : '') Sân
+              li.nav-item: a.nav-link(href='/board', class=path === '/board' ? 'active' : '') Bảng giờ
+              li.nav-item: a.nav-link(href='/tournaments', class=path.startsWith('/tournaments') ? 'active' : '') Giải đấu
+              li.nav-item: a.nav-link(href='/coaches', class=path.startsWith('/coach') ? 'active' : '') Huấn luyện viên
+              li.nav-item: a.nav-link(href='/matches', class=path === '/matches' ? 'active' : '') Kèo ghép
+              li.nav-item: a.nav-link(href='/shop', class=path === '/shop' ? 'active' : '') Cửa hàng vợt
+            .d-flex.align-items-center.gap-2.mt-3.mt-xl-0
+              button.icon-btn#themeBtn(type='button', title='Đổi giao diện sáng/tối', aria-label='Đổi giao diện sáng/tối')
+                +icon('sun')(class='when-dark')
+                +icon('moon')(class='when-light')
+              if user
+                .dropdown
+                  button.avatar(type='button', data-bs-toggle='dropdown', aria-expanded='false', title=user.name) #{user.name.trim().split(/\s+/).pop().charAt(0).toUpperCase()}
+                  ul.dropdown-menu.dropdown-menu-end
+                    li: h6.dropdown-header #{user.name}
+                    li: a.dropdown-item(href='/bookings/mine') Lịch của tôi
+                    if coachStatus === 'approved'
+                      li: a.dropdown-item(href='/coach/inbox') Lịch dạy (HLV)
+                    else
+                      li: a.dropdown-item(href='/coaches/apply') #{coachStatus === 'pending' ? 'Hồ sơ HLV (chờ duyệt)' : 'Đăng ký làm HLV'}
+                    if user.role === 'admin'
+                      li: a.dropdown-item(href='/admin') Trang quản trị
+                    li: hr.dropdown-divider
+                    li
+                      form.m-0(method='post', action='/logout')
+                        button.dropdown-item(type='submit') Đăng xuất
+              else
+                a.btn.btn-ghost(href='/login') Đăng nhập
+              a.btn.btn-accent.d-none.d-xl-inline-block(href='/courts') Đặt sân ngay
+    if flash
+      .container.pt-3(class=path === '/' ? 'flash-over' : '')
+        .alert(class='alert-' + flash.type, role='status') #{flash.msg}
+    block main
+      main.container.py-4
+        block content
+    footer.site(data-bs-theme='dark')
+      .container
+        .row.g-5
+          .col-lg-4
+            h6 Chi nhánh &amp; liên hệ
+            each b in footerBranches
+              .foot-branch
+                +icon('pin')
+                div
+                  b #{b.name}
+                  span.small #{b.address}
+            .foot-branch
+              +icon('clock')
+              span Mở cửa 6:00 - 23:00 mọi ngày
+            .foot-branch
+              +icon('phone')
+              a(href='tel:02838220001') 028 3822 0001
+            .foot-branch
+              +icon('mail')
+              a(href='mailto:hello@courthub.vn') hello@courthub.vn
+          .col-6.col-lg-2
+            h6 Đặt sân
+            ul.foot-list
+              li: a(href='/courts') Danh sách sân
+              li: a(href='/board') Bảng giờ trống
+              li: a(href='/matches') Kèo ghép
+              li: a(href='/tournaments') Giải đấu
+          .col-6.col-lg-2
+            h6 Hỗ trợ
+            ul.foot-list
+              li: a(href='/coaches') Huấn luyện viên
+              li: a(href='/coaches/apply') Đăng ký làm HLV
+              li: a(href='/shop') Cửa hàng vợt
+              li: a(href='#', data-open-chat) Hỏi trợ lý
+          .col-lg-4
+            .foot-map#footMap(data-branches=JSON.stringify(footerBranches.map(function (b) { return { name: b.name, lat: b.lat, lng: b.lng }; })))
+        .foot-bottom.d-flex.justify-content-between.align-items-center.flex-wrap.gap-3
+          .d-flex.align-items-center.gap-3
+            a.brand(href='/', style='font-size:1.15rem')
+              +brandMark
+              span Court#[span.hl Hub]
+            span.small © 2026 CourtHub
+          .d-flex.gap-2.flex-wrap
+            a.social(href='#') Facebook
+            a.social(href='#') TikTok
+            a.social(href='#') Instagram
+            a.social(href='#') Zalo
+    .toast-wrap#toasts
+    button.to-top#toTop(type='button', aria-label='Lên đầu trang')
+      +icon('up')
+    button.chat-fab#chatFab(type='button', title='Trợ lý CourtHub', aria-label='Mở trợ lý CourtHub')
+      +icon('chat')
+    .chat-panel#chatPanel
+      .chat-head
+        div
+          strong(style='font-family:var(--head)') Trợ lý CourtHub
+          .small.text-muted Hỏi đáp, tìm sân, đặt sân
+        button.btn-close#chatClose(type='button', aria-label='Đóng')
+      .chat-body#chatBody
+        .msg.bot Xin chào! Mình là trợ lý CourtHub. Bạn cứ nói tự nhiên, ví dụ "tối mai 4 người muốn đánh cầu lông", mình sẽ tìm sân, giải đấu, huấn luyện viên hay cây vợt hợp với bạn.
+      .chat-chips#chatChips
+        button(type='button') Tối mai 7h còn sân cầu lông trong nhà không?
+        button(type='button') Cuối tuần nhóm 10 người đá bóng
+        button(type='button') Giải đấu nào còn suất?
+        button(type='button') Tìm HLV pickleball cho người mới
+        button(type='button') Gợi ý vợt cầu lông dưới 2 triệu
+        button(type='button') Làm sao để hủy lịch?
+      form.chat-form#chatForm
+        input.form-control#chatInput(placeholder='Nhập câu hỏi...', autocomplete='off', maxlength='500')
+        button.btn.btn-accent(type='submit') Gửi
+    script(src='/vendor/bootstrap.bundle.min.js')
+    script(src='/vendor/leaflet/leaflet.js')
+    script(src='/js/common.js')
+    script(src='/js/chat.js')
+    block scripts

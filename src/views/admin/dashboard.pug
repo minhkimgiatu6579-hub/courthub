@@ -1,0 +1,45 @@
+extends ../layout
+block content
+  .page-head
+    .eyebrow Quản trị
+  +adminNav('/admin')
+  .d-flex.justify-content-between.align-items-center.flex-wrap.gap-2.mb-3
+    h2.mb-0 Dashboard
+    .d-flex.gap-2
+      select.form-select.form-select-sm#days(style='width:auto')
+        option(value='7') 7 ngày
+        option(value='14', selected) 14 ngày
+        option(value='30') 30 ngày
+  .row.g-3.mb-3
+    .col-md-3.col-6: .card-ui.kpi
+      .small.text-muted Lượt đặt
+      .v#kBookings -
+    .col-md-3.col-6: .card-ui.kpi
+      .small.text-muted Doanh thu
+      .v#kRevenue -
+    .col-md-3.col-6: .card-ui.kpi
+      .small.text-muted Tỉ lệ lấp đầy
+      .v#kOcc -
+    .col-md-3.col-6: .card-ui.kpi
+      .small.text-muted Sân đang hoạt động
+      .v#kCourts -
+  .row.g-3
+    .col-lg-7: .card-ui.chart-box
+      h6 Giờ cao điểm (số lượt đặt theo giờ)
+      canvas#cHour
+    .col-lg-5: .card-ui.chart-box
+      h6 Doanh thu theo môn
+      canvas#cSport
+    .col-lg-8: .card-ui.chart-box
+      h6 Doanh thu theo ngày
+      canvas#cDay
+    .col-lg-4: .card-ui.chart-box
+      h6 Doanh thu theo chi nhánh
+      canvas#cBranch
+    .col-12: .card-ui.chart-box
+      h6 Top 5 sân được đặt nhiều nhất
+      table.table.mb-0
+        tbody#topCourts
+block scripts
+  script(src='/vendor/chart.umd.min.js')
+  script(src='/js/dashboard.js')

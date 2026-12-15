@@ -1,0 +1,17 @@
+extends ../layout
+
+block content
+  h1 Đăng nhập
+  if error
+    p(style="color: red")= error
+  form(method="POST", action="/login")
+    div
+      label(for="email") Email
+      input#email(type="email", name="email", required)
+    div
+      label(for="password") Mật khẩu
+      input#password(type="password", name="password", required)
+    button(type="submit") Đăng nhập
+  p
+    | Chưa có tài khoản?
+    a(href="/register") Đăng ký

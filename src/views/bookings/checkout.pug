@@ -1,0 +1,43 @@
+extends ../layout
+block content
+  .row.justify-content-center
+    .col-md-7.col-lg-6
+      .card-ui.p-4.p-md-5
+        if b.status === 'confirmed'
+          .text-center
+            .eyebrow Đặt sân thành công
+            h1.h3.mt-2.mb-1 Hẹn gặp bạn tại sân
+            p.text-muted.mb-4 Đưa mã này cho quầy lễ tân khi đến. Mã cũng đã được gửi vào email của bạn.
+            if b.code
+              .qr-box.mx-auto.mb-3!= qrSvg
+              .booking-code #{b.code}
+              if b.checkedIn
+                span.badge-status.st-ok.mt-2.d-inline-block Đã check-in
+        else
+          h1.h3.mb-1 Xác nhận đặt sân
+        table.table.mt-4
+          tr: td Sân
+            td.text-end #{b.court.name}
+          tr: td Chi nhánh
+            td.text-end #{b.court.branch.name}
+          tr: td Ngày
+            td.text-end #{WEEKDAYS[new Date(b.date + 'T00:00:00Z').getUTCDay()]}, #{fmtDate(b.date)}
+          tr: td Giờ
+            td.text-end #{b.startHour}h - #{b.endHour}h (#{b.endHour - b.startHour} giờ)
+          tr: td #[b Tổng tiền]
+            td.text-end #[b #{money(b.price)}]
+        if b.status === 'pending'
+          .text-center.my-3
+            .small.text-muted Sân được giữ cho bạn trong
+            .countdown#cd(data-expires=b.expiresAt.toISOString()) --:--
+          button.btn.btn-accent.btn-lg.w-100#payBtn(type='button', data-id=b._id) Xác nhận thanh toán
+          button.btn.btn-link.w-100.text-danger.mt-1#cancelBtn(type='button', data-id=b._id) Hủy giữ chỗ
+        else if b.status === 'confirmed'
+          .d-flex.gap-2.flex-wrap.justify-content-center
+            a.btn.btn-accent(href='/bookings/mine') Xem lịch của tôi
+            a.btn.btn-ghost(href='/courts') Đặt thêm sân
+        else
+          .alert.alert-secondary.mb-3 Lượt đặt này #{b.status === 'expired' ? 'đã hết hạn giữ chỗ' : 'đã bị hủy'}.
+          a.btn.btn-accent(href='/courts/' + b.court._id) Đặt lại
+block scripts
+  script(src='/js/checkout.js')

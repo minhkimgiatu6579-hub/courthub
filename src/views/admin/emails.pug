@@ -1,0 +1,33 @@
+extends ../layout
+block content
+  .page-head
+    .eyebrow Quản trị
+    h1 Email đã gửi
+    p.lead-soft Cách gửi hiện tại: #[b #{mode}]. #{mode.startsWith('Hộp thư thử') ? 'Thư không gửi thật, bấm "Xem thư" để mở bản xem trước.' : ''}
+  +adminNav('/admin/emails')
+  if !list.length
+    .card-ui.p-4.text-muted Chưa có email nào. Thử đặt và thanh toán một sân để hệ thống gửi email xác nhận.
+  else
+    .table-responsive.card-ui
+      table.table.align-middle.mb-0
+        thead
+          tr
+            th Thời gian
+            th Người nhận
+            th Tiêu đề
+            th Trạng thái
+            th
+        tbody
+          each e in list
+            tr
+              td.text-nowrap.small #{new Date(e.createdAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}
+              td.small #{e.to}
+              td #{e.subject}
+              td
+                if e.status === 'sent'
+                  span.badge-status.st-ok Đã gửi
+                else
+                  span.badge-status.st-off(title=e.error) Lỗi
+              td.text-end
+                if e.previewUrl
+                  a.btn.btn-sm.btn-ghost(href=e.previewUrl, target='_blank', rel='noopener') Xem thư

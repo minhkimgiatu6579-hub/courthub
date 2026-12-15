@@ -1,0 +1,35 @@
+extends ../layout
+
+block content
+  a(href="/courts") ← Quay lại danh sách sân
+
+  h1= court.name
+
+  if court.image
+    img(src=court.image, alt=court.name, width="360")
+
+  p
+    strong Chi nhánh:
+    |  #{court.branch ? court.branch.name : 'Chưa rõ'}
+  if court.branch && court.branch.address
+    p
+      strong Địa chỉ:
+      |  #{court.branch.address}
+  p
+    strong Giờ mở cửa:
+    |  #{court.openHour}h - #{court.closeHour}h
+  p
+    strong Môn thể thao:
+    |  #{court.sport === 'badminton' ? 'Cầu lông' : court.sport === 'pickleball' ? 'Pickleball' : 'Bóng đá mini'}
+  p
+    strong Loại sân:
+    |  #{court.indoor ? 'Trong nhà' : 'Ngoài trời'}
+  p
+    strong Giá thường:
+    |  #{court.pricePerHour.toLocaleString('vi-VN')}đ/giờ
+  p
+    strong Giá giờ cao điểm (17h-21h):
+    |  #{court.peakPrice.toLocaleString('vi-VN')}đ/giờ
+  p
+    strong Trạng thái:
+    |  #{court.status === 'active' ? 'Đang hoạt động' : 'Tạm ngưng'}

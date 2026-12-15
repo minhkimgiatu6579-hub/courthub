@@ -1,0 +1,38 @@
+extends ../layout
+block content
+  .d-flex.justify-content-between.align-items-end.flex-wrap.gap-2.mb-3
+    div
+      h2.mb-1 Kèo ghép
+      p.text-muted.mb-0 Thiếu người? Tìm bạn chơi cùng trình độ. Muốn đăng kèo, hãy vào #[a(href='/bookings/mine') Lịch của tôi] và chọn lượt đã thanh toán.
+    form(method='get')
+      select.form-select(name='sport', onchange='this.form.submit()')
+        option(value='') Tất cả môn
+        each label, key in C.SPORTS
+          option(value=key, selected=key === sport) #{label}
+  if !matches.length
+    .alert.alert-secondary Chưa có kèo nào.
+  .row.g-3
+    each m in matches
+      .col-lg-4.col-md-6
+        .card-ui.p-3.h-100
+          .d-flex.justify-content-between
+            span.badge.badge-soft #{C.SPORTS[m.sport]}
+            span.badge.badge-soft #{levels[m.level]}
+          h6.mt-2.mb-1 #{m.court.name}
+          .small.text-muted #{m.court.branch.name}
+          .my-2 #{WEEKDAYS[new Date(m.date + 'T00:00:00Z').getUTCDay()]}, #{fmtDate(m.date)} · #[b #{m.startHour}h]
+          if m.note
+            .small.fst-italic.mb-2 "#{m.note}"
+          .small.text-muted Chủ kèo: #{m.host.name}
+          .d-flex.justify-content-between.align-items-center.mt-3
+            span #[b.match-left #{m.spotsLeft}] chỗ trống
+            if m.isHost
+              span.badge.bg-secondary Kèo của bạn
+            else if m.joined
+              span.badge.bg-success Đã tham gia
+            else if m.spotsLeft <= 0
+              span.badge.bg-secondary Đã đủ
+            else
+              button.btn.btn-sm.btn-primary(type='button', data-join=m._id) Tham gia
+block scripts
+  script(src='/js/matches.js')

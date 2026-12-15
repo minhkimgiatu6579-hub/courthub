@@ -1,0 +1,48 @@
+extends ../layout
+block content
+  .page-head
+    .eyebrow Huấn luyện viên
+    h1 Lịch dạy của #{coach.name}
+    if coach.status !== 'approved'
+      .alert.alert-secondary Hồ sơ của bạn chưa được duyệt nên chưa hiện trong danh sách HLV.
+  - var pending = sessions.filter((s) => s.status === 'requested')
+  h2.h4.mb-3 Yêu cầu chờ xác nhận (#{pending.length})
+  if !pending.length
+    .card-ui.p-4.text-muted.mb-5 Không có yêu cầu mới.
+  else
+    .mb-5
+      each s in pending
+        .card-ui.list-card
+          .when
+            b #{s.startHour}h
+            small #{s.date.slice(8)}/#{s.date.slice(5, 7)}
+          .info
+            h3 #{s.student.name}
+            .meta-row
+              span #{C.SPORTS[s.sport]}
+              if s.student.phone
+                span #{s.student.phone}
+              span #{s.student.email}
+            if s.note
+              .small.text-muted.mt-1 "#{s.note}"
+          .acts
+            form.m-0(method='post', action='/coach/sessions/' + s._id + '/accept')
+              button.btn.btn-sm.btn-accent(type='submit') Nhận
+            form.m-0(method='post', action='/coach/sessions/' + s._id + '/decline', data-confirm='Từ chối yêu cầu này?')
+              button.btn.btn-sm.btn-outline-danger(type='submit') Từ chối
+  h2.h4.mb-3 Lịch đã nhận
+  - var accepted = sessions.filter((s) => s.status === 'accepted')
+  if !accepted.length
+    .card-ui.p-4.text-muted Chưa có buổi nào.
+  each s in accepted
+    .card-ui.list-card
+      .when
+        b #{s.startHour}h
+        small #{s.date.slice(8)}/#{s.date.slice(5, 7)}
+      .info
+        h3 #{s.student.name}
+        .meta-row
+          span #{C.SPORTS[s.sport]}
+          span.price #{money(s.price)}
+      .acts
+        span.badge-status(class=s.date < nowDate ? 'st-off' : 'st-ok') #{s.date < nowDate ? 'Đã dạy' : 'Sắp tới'}

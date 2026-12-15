@@ -1,0 +1,66 @@
+extends ../layout
+block content
+  .row.justify-content-center
+    .col-lg-9
+      .page-head
+        .eyebrow Quản trị
+        h1 #{isNew ? 'Tạo giải đấu' : 'Sửa giải đấu'}
+      if error
+        .alert.alert-danger #{error}
+      form.card-ui.p-4.row.g-3(method='post', action=isNew ? '/admin/tournaments' : '/admin/tournaments/' + t._id)
+        .col-12
+          label.form-label(for='name') Tên giải
+          input.form-control#name(name='name', value=t.name, required)
+        .col-md-4
+          label.form-label(for='sport') Môn
+          select.form-select#sport(name='sport')
+            each label, key in C.SPORTS
+              option(value=key, selected=t.sport === key) #{label}
+        .col-md-4
+          label.form-label(for='branch') Chi nhánh
+          select.form-select#branch(name='branch')
+            each b in branches
+              option(value=String(b._id), selected=String(t.branch) === String(b._id)) #{b.name}
+        .col-md-4
+          label.form-label(for='level') Trình độ
+          select.form-select#level(name='level')
+            option(value='open', selected=t.level === 'open') Mọi trình độ
+            each label, key in C.LEVELS
+              option(value=key, selected=t.level === key) #{label}
+        .col-md-4
+          label.form-label(for='regDeadline') Hạn đăng ký
+          input.form-control#regDeadline(type='date', name='regDeadline', value=t.regDeadline, required)
+        .col-md-4
+          label.form-label(for='startDate') Khai mạc
+          input.form-control#startDate(type='date', name='startDate', value=t.startDate, required)
+        .col-md-4
+          label.form-label(for='endDate') Bế mạc
+          input.form-control#endDate(type='date', name='endDate', value=t.endDate, required)
+        .col-md-6
+          label.form-label(for='format') Thể thức
+          input.form-control#format(name='format', value=t.format, placeholder='Đôi nam nữ · loại trực tiếp')
+        .col-md-2
+          label.form-label(for='teamSize') Người/đội
+          input.form-control#teamSize(type='number', name='teamSize', value=t.teamSize, min='1', max='15')
+        .col-md-2
+          label.form-label(for='maxTeams') Số đội tối đa
+          input.form-control#maxTeams(type='number', name='maxTeams', value=t.maxTeams, min='2', max='128')
+        .col-md-2
+          label.form-label(for='fee') Lệ phí (đ)
+          input.form-control#fee(type='number', name='fee', value=t.fee, min='0', step='10000')
+        .col-12
+          label.form-label(for='prize') Giải thưởng
+          input.form-control#prize(name='prize', value=t.prize)
+        .col-12
+          label.form-label(for='description') Mô tả
+          textarea.form-control#description(name='description', rows='3')= t.description
+        .col-12.d-flex.gap-4
+          .form-check
+            input.form-check-input#internal(type='checkbox', name='internal', checked=t.internal === true || t.internal === 'on')
+            label.form-check-label(for='internal') Giải nội bộ
+          .form-check
+            input.form-check-input#featured(type='checkbox', name='featured', checked=t.featured === true || t.featured === 'on')
+            label.form-check-label(for='featured') Hiện ở đầu trang chủ
+        .col-12
+          button.btn.btn-accent(type='submit') Lưu
+          a.btn.btn-link(href='/admin/tournaments') Hủy

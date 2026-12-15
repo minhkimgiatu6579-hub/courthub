@@ -1,22 +1,32 @@
 {
   "name": "courthub",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-"scripts": {
-  "dev": "nodemon src/app.js"
-},
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
+  "description": "CourtHub - Smart Court Booking, Weather-aware Assistant & Analytics Platform",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js",
+    "seed": "node scripts/seed.js",
+    "stress": "node scripts/stress-test.js",
+    "test": "node --test tests/basic.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0",
-    "mongoose": "^9.13.4",
-    "pug": "^3.0.4"
+    "bcryptjs": "^3.0.2",
+    "connect-mongo": "^5.1.0",
+    "dotenv": "^16.4.5",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.18.1",
+    "helmet": "^9.0.0",
+    "mongoose": "^8.9.0",
+    "nodemailer": "^10.6.7",
+    "pug": "^3.0.3",
+    "qrcode": "^1.5.4"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "nodemon": "^3.1.9"
   }
 }

@@ -1,0 +1,37 @@
+extends ../layout
+block content
+  .page-head
+    .eyebrow Huấn luyện viên
+    h1 Học cùng #[em huấn luyện viên]
+    p.lead-soft Tiến bộ nhanh hơn với người hướng dẫn phù hợp. Lịch học được xác nhận trong ngày.
+  .d-flex.justify-content-between.align-items-end.flex-wrap.gap-3.mb-4
+    form.d-flex.gap-2.flex-wrap(method='get', data-autosubmit)
+      select.form-select(name='sport', style='width:auto', aria-label='Môn')
+        option(value='') Mọi môn
+        each label, key in C.SPORTS
+          option(value=key, selected=q.sport === key) #{label}
+      select.form-select(name='branch', style='width:auto', aria-label='Chi nhánh')
+        option(value='') Mọi chi nhánh
+        each b in branches
+          option(value=String(b._id), selected=q.branch === String(b._id)) #{b.name}
+    a.btn.btn-accent(href='/coaches/apply') Đăng ký làm HLV
+  .row.g-4
+    each c, i in coaches
+      .col-md-6.col-lg-4.reveal(data-delay=String(i % 3))
+        a.card-ui.d-block.p-4.h-100(href='/coaches/' + c._id)
+          .d-flex.gap-3.align-items-center.mb-3
+            .coach-avatar #{c.name.trim().split(/\s+/).pop().charAt(0)}
+            div
+              h3.h5.mb-1 #{c.name}
+              .small.text-muted #{c.branch.name.replace('CourtHub ', '')} · #{c.experienceYears} năm kinh nghiệm
+          .spec-mini.mb-3
+            each s in c.sports
+              span.badge-soft #{C.SPORTS[s]}
+            each l in c.levels
+              span.badge-line #{levels[l]}
+          p.small.text-muted.mb-3 #{c.bio}
+          .d-flex.justify-content-between.align-items-center
+            span #[span.price #{money(c.pricePerHour)}] #[span.small.text-muted /giờ]
+            span.small(style='color:var(--accent)') Xem lịch trống →
+    if !coaches.length
+      .col-12: .card-ui.p-4.text-muted Chưa có huấn luyện viên phù hợp.

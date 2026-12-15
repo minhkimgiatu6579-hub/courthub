@@ -1,0 +1,45 @@
+extends ../layout
+block content
+  .page-head
+    .eyebrow Quản trị
+    h1 Check-in tại quầy
+  +adminNav('/admin/checkin')
+  .row.g-4
+    .col-lg-5
+      form.card-ui.p-4(method='get', action='/admin/checkin')
+        label.form-label(for='code') Mã đặt sân của khách
+        .d-flex.gap-2
+          input.form-control.text-uppercase#code(name='code', value=code, placeholder='CH7K2M9Q', maxlength='20', autofocus, autocomplete='off', style='letter-spacing:.15em;font-weight:700')
+          button.btn.btn-accent(type='submit') Tra cứu
+        p.small.text-muted.mt-3.mb-0 Khách đưa mã trong email hoặc trang "Lịch của tôi". Máy quét QR cũng nhập được mã vào ô này.
+      if error
+        .alert.alert-danger.mt-3 #{error}
+    .col-lg-7
+      if result
+        - var f = result.list[0]
+        - var active = result.list.filter((x) => x.status === 'confirmed')
+        - var done = active.length && active.every((x) => x.checkedInAt)
+        .card-ui.p-4
+          .d-flex.justify-content-between.align-items-start.flex-wrap.gap-2.mb-3
+            div
+              .booking-code(style='font-size:1.6rem') #{result.code}
+              .text-muted #{f.user.name} · #{f.user.email}#{f.user.phone ? ' · ' + f.user.phone : ''}
+            if done
+              span.badge-status.st-live Đã check-in
+            else if !active.length
+              span.badge-status.st-off Không còn hiệu lực
+            else
+              span.badge-status.st-ok Chờ check-in
+          table.table.mb-3
+            tbody
+              tr: td Sân
+                td.text-end #{f.court.name} · #{f.court.branch.name}
+              tr: td Ngày
+                td.text-end #{fmtDate(f.date)}#{f.date !== today ? ' (không phải hôm nay)' : ''}
+              tr: td Giờ
+                td.text-end #{result.list.map((x) => x.startHour + 'h').join(', ')}
+              tr: td Trạng thái
+                td.text-end #{active.length ? active.length + ' giờ đã thanh toán' : 'Đã hủy hoặc hết hạn'}
+          if active.length && !done
+            form(method='post', action='/admin/checkin/' + result.code)
+              button.btn.btn-accent.btn-lg.w-100(type='submit') Xác nhận khách đã đến

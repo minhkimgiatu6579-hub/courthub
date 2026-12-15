@@ -1,0 +1,113 @@
+extends ../layout
+block content
+  .page-head
+    .eyebrow Tài khoản
+    h1 Lịch của tôi
+  .tabs-pill
+    a(href='#san') Đặt sân (#{list.filter((b) => b.status !== 'cancelled').length})
+    a(href='#giai') Giải đấu (#{regs.length})
+    a(href='#hlv') Buổi học (#{lessons.filter((l) => l.isActive).length})
+
+  section#san.mb-5
+    h2.h4.mb-3 Lượt đặt sân
+    if !list.length
+      .card-ui.p-4.text-muted Bạn chưa đặt sân nào. #[a(href='/courts') Xem danh sách sân]
+    each b in list
+      .card-ui.list-card
+        .when
+          b #{b.startHour}h
+          small #{b.date.slice(8)}/#{b.date.slice(5, 7)}
+        .info
+          h3 #{b.court.name}
+          .meta-row
+            span #{b.court.branch.name.replace('CourtHub ', '')}
+            span #{WEEKDAYS[new Date(b.date + 'T00:00:00Z').getUTCDay()]}, #{b.startHour}h - #{b.startHour + 1}h
+            span.price #{money(b.price)}
+        .acts
+          if b.code && b.status === 'confirmed'
+            a.badge-line.code-chip(href='/bookings/' + b._id + '/checkout', title='Xem mã QR') #{b.code}
+          case b.status
+            when 'confirmed': span.badge-status(class=b.checkedInAt ? 'st-live' : 'st-ok') #{b.checkedInAt ? 'Đã check-in' : 'Đã xác nhận'}
+            when 'pending': span.badge-status.st-wait Đang giữ chỗ
+            when 'cancelled': span.badge-status.st-off Đã hủy
+            default: span.badge-status.st-off Hết hạn
+          if b.status === 'pending'
+            a.btn.btn-sm.btn-accent(href='/bookings/' + b._id + '/checkout') Thanh toán
+          if b.status === 'confirmed' && b.date >= nowDate && !b.hasMatch
+            button.btn.btn-sm.btn-ghost(type='button', data-match=b._id) Đăng kèo
+          if b.hasMatch
+            span.badge-line Đã có kèo
+          if b.canCancel
+            button.btn.btn-sm.btn-outline-danger(type='button', data-cancel=b._id) Hủy
+
+  section#giai.mb-5
+    h2.h4.mb-3 Giải đấu đã đăng ký
+    if !regs.length
+      .card-ui.p-4.text-muted Bạn chưa đăng ký giải nào. #[a(href='/tournaments') Xem các giải đấu]
+    each r in regs
+      .card-ui.list-card
+        .when
+          b #{r.tournament.startDate.slice(8)}/#{r.tournament.startDate.slice(5, 7)}
+          small Khai mạc
+        .info
+          h3: a(href='/tournaments/' + r.tournament.slug, style='color:inherit') #{r.tournament.name}
+          .meta-row
+            span Đội: #[b #{r.teamName}]
+            span #{r.members.join(', ')}
+            span #{r.tournament.branch.name.replace('CourtHub ', '')}
+        .acts
+          span.badge-status.st-ok Đã đăng ký
+          if r.tournament.regDeadline >= nowDate
+            form.m-0(method='post', action='/registrations/' + r._id + '/cancel', data-confirm='Hủy đăng ký đội này?')
+              button.btn.btn-sm.btn-outline-danger(type='submit') Hủy đăng ký
+
+  section#hlv
+    h2.h4.mb-3 Buổi học với huấn luyện viên
+    if !lessons.length
+      .card-ui.p-4.text-muted Bạn chưa có buổi học nào. #[a(href='/coaches') Tìm huấn luyện viên]
+    each l in lessons
+      .card-ui.list-card
+        .when
+          b #{l.startHour}h
+          small #{l.date.slice(8)}/#{l.date.slice(5, 7)}
+        .info
+          h3 #{l.coach.name}
+          .meta-row
+            span #{C.SPORTS[l.sport]}
+            span #{l.coach.branch.name.replace('CourtHub ', '')}
+            span.price #{money(l.price)}
+          if l.note
+            .small.text-muted.mt-1 "#{l.note}"
+        .acts
+          case l.status
+            when 'accepted': span.badge-status.st-ok HLV đã nhận
+            when 'requested': span.badge-status.st-wait Chờ HLV xác nhận
+            when 'declined': span.badge-status.st-off HLV từ chối
+            default: span.badge-status.st-off Đã hủy
+          if l.isActive && l.date >= nowDate
+            form.m-0(method='post', action='/lessons/' + l._id + '/cancel', data-confirm='Hủy buổi học này?')
+              button.btn.btn-sm.btn-outline-danger(type='submit') Hủy
+
+  .modal.fade#matchModal(tabindex='-1')
+    .modal-dialog.modal-dialog-centered
+      .modal-content
+        .modal-header
+          h5.modal-title Đăng kèo tìm người chơi
+          button.btn-close(type='button', data-bs-dismiss='modal')
+        .modal-body
+          input#mBooking(type='hidden')
+          .mb-3
+            label.form-label Cần thêm bao nhiêu người?
+            input.form-control#mNeeded(type='number', min='1', max='10', value='2')
+          .mb-3
+            label.form-label Trình độ
+            select.form-select#mLevel
+              each label, key in levels
+                option(value=key) #{label}
+          .mb-3
+            label.form-label Ghi chú
+            input.form-control#mNote(maxlength='200', placeholder='Ví dụ: chơi vui, chia đều tiền sân')
+        .modal-footer
+          button.btn.btn-accent#mSubmit(type='button') Đăng kèo
+block scripts
+  script(src='/js/mine.js')

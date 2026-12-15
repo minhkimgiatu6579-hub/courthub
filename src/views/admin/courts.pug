@@ -1,0 +1,39 @@
+extends ../layout
+block content
+  .page-head
+    .eyebrow Quản trị
+  +adminNav('/admin/courts')
+  .d-flex.justify-content-between.align-items-center.mb-3
+    h2.mb-0 Quản lý sân
+    .d-flex.gap-2
+      a.btn.btn-primary(href='/admin/courts/new') + Thêm sân
+  .table-responsive.card-ui
+    table.table.align-middle.mb-0
+      thead
+        tr
+          th Tên sân
+          th Chi nhánh
+          th Môn
+          th Loại
+          th Giá thường
+          th Giá cao điểm
+          th Trạng thái
+          th
+      tbody
+        each c in courts
+          tr(class=c.status === 'hidden' ? 'text-muted' : '')
+            td #{c.name}
+            td #{c.branch.name}
+            td #{C.SPORTS[c.sport]}
+            td #{c.indoor ? 'Trong nhà' : 'Ngoài trời'}
+            td #{money(c.pricePerHour)}
+            td #{money(c.peakPrice)}
+            td
+              if c.status === 'active'
+                span.badge.bg-success Hiển thị
+              else
+                span.badge.bg-secondary Đã ẩn
+            td.text-end.text-nowrap
+              a.btn.btn-sm.btn-outline-primary.me-1(href='/admin/courts/' + c._id + '/edit') Sửa
+              form.d-inline(method='post', action='/admin/courts/' + c._id + '/toggle')
+                button.btn.btn-sm.btn-outline-secondary(type='submit') #{c.status === 'active' ? 'Ẩn' : 'Hiện'}

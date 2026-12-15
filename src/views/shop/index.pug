@@ -1,0 +1,97 @@
+extends ../layout
+block content
+  .page-head
+    .eyebrow Cửa hàng vợt
+    h1 Vợt cầu lông &amp; #[em pickleball]
+    p.lead-soft Chọn cây vợt hợp tay, giữ trước trên web và nhận tại sân.
+  - var link = (o) => { var p = Object.assign({ sport: q.sport, brand: q.brand }, o); var s = Object.keys(p).filter((k) => p[k]).map((k) => k + '=' + encodeURIComponent(p[k])).join('&'); return '/shop' + (s ? '?' + s : ''); }
+  .d-flex.flex-column.gap-3.mb-4
+    .brand-tabs
+      a(href=link({ sport: '' }), class=!q.sport ? 'on' : '') Tất cả môn
+      a(href=link({ sport: 'badminton' }), class=q.sport === 'badminton' ? 'on' : '') Cầu lông
+      a(href=link({ sport: 'pickleball' }), class=q.sport === 'pickleball' ? 'on' : '') Pickleball
+    .brand-tabs
+      a(href=link({ brand: '' }), class=!q.brand ? 'on' : '') Mọi hãng
+      each b in brands
+        a(href=link({ brand: b }), class=q.brand === b ? 'on' : '') #{b}
+
+  .card-ui.quiz-bar.mb-4
+    .row.g-2.align-items-end
+      .col-12.col-xl-2
+        strong(style='font-family:var(--head)') Chưa biết chọn cây nào?
+      .col-6.col-md-3.col-xl-2
+        label.form-label(for='qSport') Môn
+        select.form-select#qSport
+          option(value='badminton', selected=q.sport !== 'pickleball') Cầu lông
+          option(value='pickleball', selected=q.sport === 'pickleball') Pickleball
+      .col-6.col-md-3.col-xl-2
+        label.form-label(for='qLevel') Trình độ
+        select.form-select#qLevel
+          each label, key in levels
+            option(value=key) #{label}
+      .col-6.col-md-3.col-xl-2
+        label.form-label(for='qStyle') Lối chơi
+        select.form-select#qStyle
+          each label, key in styles
+            option(value=key, selected=key === 'all-round') #{label}
+      .col-6.col-md-3.col-xl-2
+        label.form-label(for='qBudget') Ngân sách
+        select.form-select#qBudget
+          option(value='0') Không giới hạn
+          option(value='1000000') Đến 1 triệu
+          option(value='2000000') Đến 2 triệu
+          option(value='3500000') Đến 3,5 triệu
+      .col-12.col-xl-2
+        button.btn.btn-accent.w-100#qBtn(type='button') Gợi ý cho tôi
+  #recs.mb-4
+
+  .d-flex.justify-content-between.align-items-center.mb-3
+    h2.h4.mb-0 #{q.brand || 'Tất cả sản phẩm'}
+    span.text-muted #{products.length} mẫu
+  .row.g-4
+    each p, i in products
+      .col-sm-6.col-lg-4.reveal(data-delay=String(i % 3))
+        .card-ui.hover.product-card(role='button', tabindex='0', data-product=String(p._id))
+          .ph-wrap: .ph(style='background-image:' + productPhoto(p), role='img', aria-label=p.name)
+          .body
+            .small.text-muted #{p.brand} · #{p.sport === 'pickleball' ? 'Pickleball' : 'Cầu lông'}
+            h3 #{p.name}
+            .spec-mini
+              span.badge-line #{levels[p.level]}
+              span.badge-line #{styles[p.style]}
+              if p.specs && p.specs[0]
+                span.badge-line #{p.specs[0].value}
+            .d-flex.justify-content-between.align-items-end.mt-auto.pt-2
+              span.price(style='font-size:1.2rem') #{money(p.price)}
+              span.small(class=p.stock > 0 ? 'text-muted' : 'text-danger') #{p.stock > 0 ? 'Còn ' + p.stock : 'Hết hàng'}
+    if !products.length
+      .col-12: .alert.alert-secondary Chưa có sản phẩm phù hợp.
+
+  .modal.fade#productModal(tabindex='-1', aria-hidden='true')
+    .modal-dialog.modal-lg.modal-dialog-centered
+      .modal-content
+        .modal-body.p-0
+          .row.g-0
+            .col-md-5
+              .ph#pmImg(style='height:100%;min-height:300px;background-size:cover,cover,55%;background-repeat:no-repeat;background-color:var(--surface-2)')
+            .col-md-7.p-4
+              .d-flex.justify-content-between.align-items-start
+                div
+                  .small.text-muted#pmBrand
+                  h3.h4.mb-1#pmName
+                button.btn-close(type='button', data-bs-dismiss='modal', aria-label='Đóng')
+              .price.fs-4.mb-2#pmPrice
+              p.text-muted.small#pmDesc
+              table.table.spec-table.mb-3: tbody#pmSpecs
+              .row.g-2.align-items-end
+                .col-sm-7
+                  label.form-label.small(for='pmBranch') Nhận tại chi nhánh
+                  select.form-select#pmBranch
+                    each b in branches
+                      option(value=b._id) #{b.name}
+                .col-sm-5
+                  button.btn.btn-accent.w-100#pmReserve(type='button', data-logged=user ? '1' : '0') Giữ hàng
+              .small.text-muted.mt-2#pmStock
+  script#productData(type='application/json')!= JSON.stringify(all.map((p) => ({ id: String(p._id), name: p.name, brand: p.brand, sport: p.sport, price: p.price, stock: p.stock, description: p.description, specs: p.specs || [], level: levels[p.level], style: styles[p.style], photo: productPhoto(p) }))).replace(/</g, '\\u003c')
+block scripts
+  script(src='/js/shop.js')

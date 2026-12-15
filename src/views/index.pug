@@ -1,5 +1,125 @@
 extends layout
+block main
+  section.hero(data-bs-theme='dark')
+    .hero-bg(style='background-image:' + (hero ? tourPhoto(hero) : heroPhoto()))
+    .container
+      if hero
+        span.chip-glass.reveal
+          +icon('trophy')
+          | Giải đấu nổi bật · #{hero.state.label}
+        .eyebrow.mt-4.reveal(data-delay='1') #{C.SPORTS[hero.sport]} · #{fmtDate(hero.startDate)} · #{hero.branch.name}
+        h1.reveal(data-delay='1') #{hero.name}
+        p.reveal(data-delay='2') #{hero.description}
+        .d-flex.gap-3.flex-wrap.mt-4.reveal(data-delay='3')
+          a.btn.btn-accent.btn-lg(href='/tournaments/' + hero.slug) #{hero.state.key === 'open' ? 'Đăng ký đội' : 'Xem giải đấu'}
+          a.btn.btn-ghost.btn-lg(href='/courts') Đặt sân tập
+        .hero-facts.reveal(data-delay='3')
+          if hero.prize
+            div
+              b #{hero.prize}
+              span Giải thưởng
+          div
+            b #{hero.spotsLeft}/#{hero.maxTeams}
+            span Suất còn lại
+          div
+            b #{fmtDate(hero.regDeadline)}
+            span Hạn đăng ký
+      else
+        .eyebrow CourtHub
+        h1 Đặt sân. Ra chơi.
+        p Cầu lông, pickleball, bóng đá mini tại #{branches.length} chi nhánh.
+        a.btn.btn-accent.btn-lg.mt-3(href='/courts') Đặt sân ngay
 
-block content
-  h1 CourtHub
-  p.lead Smart Court Booking, Weather-aware Assistant & Analytics Platform
+  section.section
+    .container
+      .row.align-items-end.mb-5.g-3
+        .col-lg-7.reveal
+          .eyebrow Chọn môn của bạn
+          h2.section-title.mb-0 Ba môn, #[em #{courtCount} sân], #{branches.length} chi nhánh.
+        .col-lg-5.reveal(data-delay='1')
+          p.lead-soft.mb-0 Lịch sân luôn được cập nhật. Giờ bạn đã giữ là của riêng bạn.
+      - var captions = { badminton: 'Mặt sàn chuẩn thi đấu, ánh đèn dịu mắt, nắng mưa đều chơi trọn vẹn.', pickleball: 'Môn thể thao đang được yêu thích, có cả sân trong nhà và ngoài trời.', football: 'Sân cỏ nhân tạo năm người, mở cửa đến 23 giờ.' }
+      .cat-grid
+        each s, i in bySport
+          a.cat-card.reveal(href='/courts?sport=' + s.key, data-delay=String(i))
+            .ph(style='background-image:' + photo({ sport: s.key }))
+            .cap
+              .eyebrow 0#{i + 1} · #{s.label}
+              h3 #{captions[s.key]}
+              .meta #{s.count} sân · #{s.indoor ? s.indoor + ' trong nhà · ' : ''}từ #{money(s.from)}/giờ
+
+  section.section.pt-0
+    .container
+      - var g = galleryPhotos()
+      .gallery
+        .g-item.g-big.reveal(style='background-image:url(' + g[0] + ')')
+          .g-cap
+            .eyebrow Không gian CourtHub
+            h3 Không gian rộng, ánh sáng dịu, mở cửa đến khuya.
+        .g-item.reveal(data-delay='1', style='background-image:url(' + g[1] + ')')
+        .g-item.reveal(data-delay='2', style='background-image:url(' + g[2] + ')')
+        .g-item.g-wide.reveal(data-delay='3', style='background-image:url(' + g[3] + ')')
+          .g-cap
+            span.small #{courtCount} sân · #{branches.length} chi nhánh · 3 môn
+
+  if upcoming.length
+    section.section.pt-0
+      .container
+        .d-flex.justify-content-between.align-items-end.flex-wrap.gap-3.mb-4.reveal
+          div
+            .eyebrow Giải đấu &amp; giải nội bộ
+            h2.section-title.mb-0 Sắp diễn ra
+          a.btn.btn-ghost(href='/tournaments') Tất cả giải đấu
+        .row.g-4
+          each t, i in upcoming
+            .col-md-6.col-lg-4.reveal(data-delay=String(i))
+              +tourCard(t)
+
+  section.section.serve-wrap(data-bs-theme='dark')
+    .container
+      h2.section-title.mb-5.reveal CourtHub làm được gì #[em cho bạn]
+      .row.g-4
+        - var serves = [['shield', 'Lịch sân luôn chính xác', 'Hai người cùng chọn một giờ, chỉ một người giữ được. Bạn có 5 phút để hoàn tất.'], ['rain', 'Thời tiết trong tầm tay', 'Dự báo mưa theo từng giờ ngay trên lịch đặt, để bạn chọn sân trong nhà khi cần.'], ['users', 'Ghép kèo cùng người hợp trình', 'Đăng kèo kèm trình độ mong muốn, người phù hợp sẽ cùng ra sân với bạn.'], ['trophy', 'Giải đấu mỗi tháng', 'Lập đội, đăng ký ngay trên web và theo dõi số suất còn lại.'], ['coach', 'Học cùng huấn luyện viên', 'Chọn người hướng dẫn theo môn và chi nhánh. Lịch học được xác nhận trong ngày.'], ['chat', 'Trợ lý luôn sẵn sàng', 'Chỉ cần hỏi "Tối mai 7 giờ còn sân không?", trợ lý sẽ tìm giúp bạn.']]
+        each s, i in serves
+          .col-md-6.col-lg-4.reveal(data-delay=String(i % 3))
+            .serve
+              +icon(s[0])
+              h3 #{s[1]}
+              p #{s[2]}
+
+  section.section
+    .container
+      .row.align-items-end.mb-5.g-3
+        .col-lg-7.reveal
+          .eyebrow Đặt sân trong 1 phút
+          h2.section-title.mb-0 Ba bước là #[em ra sân].
+        .col-lg-5.reveal(data-delay='1')
+          p.lead-soft.mb-0 Không cần gọi điện, không phải chờ phản hồi.
+      .row.g-4.steps
+        - var steps = [['grid', 'Chọn sân và giờ', 'Những ô sáng là giờ còn trống. Có thể chọn liền nhiều giờ cho một buổi chơi.'], ['shield', 'Giữ chỗ 5 phút', 'Khung giờ được giữ riêng cho bạn trong lúc hoàn tất thanh toán.'], ['check', 'Ra sân', 'Lịch đặt có ngay sau khi thanh toán. Hủy miễn phí trước giờ chơi 2 tiếng.']]
+        each st, i in steps
+          .col-md-4.reveal(data-delay=String(i))
+            .step
+              span.n 0#{i + 1}
+              +icon(st[0])
+              h3 #{st[1]}
+              p #{st[2]}
+              .step-line
+
+  section.brand-strip
+    .container.d-flex.justify-content-between.align-items-center.flex-wrap.gap-4
+      span.small.text-muted Vợt chính hãng tại cửa hàng
+      each b in ['YONEX', 'LI-NING', 'VICTOR', 'MIZUNO', 'SELKIRK', 'JOOLA']
+        a(href='/shop?brand=' + (b === 'LI-NING' ? 'Li-Ning' : b.charAt(0) + b.slice(1).toLowerCase())) #{b}
+
+  section.section
+    .container
+      .card-ui.p-4.p-md-5.reveal
+        .row.align-items-center.g-4
+          .col-lg-8
+            .eyebrow Dành cho huấn luyện viên
+            h2.section-title.mb-2 Dạy tại CourtHub, có sẵn sân và học viên.
+            p.lead-soft.mb-0 #{coachCount} huấn luyện viên đang giảng dạy tại #{branches.length} chi nhánh. Hồ sơ được phản hồi trong 24 giờ.
+          .col-lg-4.text-lg-end
+            a.btn.btn-accent.btn-lg(href='/coaches/apply') Đăng ký làm HLV
+            div.mt-2: a(href='/coaches') Xem các huấn luyện viên

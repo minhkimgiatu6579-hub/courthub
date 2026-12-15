@@ -1,0 +1,26 @@
+extends ../layout
+
+block content
+  h1 Đăng ký tài khoản
+  if error
+    p(style="color: red")= error
+  form(method="POST", action="/register")
+    div
+      label(for="name") Họ tên
+      input#name(type="text", name="name", required)
+    div
+      label(for="email") Email
+      input#email(type="email", name="email", required)
+    div
+      label(for="password") Mật khẩu
+      input#password(type="password", name="password", required)
+    div
+      label(for="level") Trình độ
+      select#level(name="level")
+        option(value="beginner") Mới chơi
+        option(value="intermediate") Trung bình
+        option(value="advanced") Khá
+    button(type="submit") Đăng ký
+  p
+    | Đã có tài khoản?
+    a(href="/login") Đăng nhập

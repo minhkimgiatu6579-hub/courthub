@@ -1,0 +1,26 @@
+extends ../layout
+block content
+  .page-head
+    .eyebrow Giải đấu
+    h1 Giải đấu &amp; #[em giải nội bộ]
+    p.lead-soft Những trận đấu đáng nhớ bắt đầu từ một đội đủ người. Đăng ký ngay trên CourtHub.
+  .brand-tabs.mb-5
+    a(href='/tournaments', class=!sport ? 'on' : '') Tất cả
+    each label, key in C.SPORTS
+      a(href='/tournaments?sport=' + key, class=sport === key ? 'on' : '') #{label}
+  if ongoing.length
+    h2.h4.mb-3 Đang diễn ra
+    .row.g-4.mb-5
+      each t in ongoing
+        .col-md-6.col-lg-4: +tourCard(t)
+  h2.h4.mb-3 Sắp diễn ra
+  .row.g-4.mb-5
+    each t in upcoming
+      .col-md-6.col-lg-4: +tourCard(t)
+    if !upcoming.length
+      .col-12: .card-ui.p-4.text-muted Chưa có giải sắp diễn ra.
+  if finished.length
+    h2.h4.mb-3 Đã kết thúc
+    .row.g-4
+      each t in finished
+        .col-md-6.col-lg-4: +tourCard(t)

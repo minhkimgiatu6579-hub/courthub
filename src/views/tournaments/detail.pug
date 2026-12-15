@@ -1,0 +1,66 @@
+extends ../layout
+block content
+  nav.small.mb-3.mt-2: a(href='/tournaments') ← Tất cả giải đấu
+  .card-ui.mb-4
+    .ph(style='height:260px;position:relative;background-image:' + tourPhoto(t))
+      div(style='position:absolute;inset:0;background:linear-gradient(0deg,rgba(14,20,12,.9),transparent 70%)')
+      div(style='position:absolute;left:0;right:0;bottom:0;padding:1.6rem 1.8rem')
+        +statusBadge(t.state)
+        .eyebrow.mt-3 #{t.internal ? 'Giải nội bộ' : 'Giải mở rộng'} · #{C.SPORTS[t.sport]}
+        h1.mb-0(style='color:#f4f6ee;font-size:clamp(1.8rem,4vw,2.8rem)') #{t.name}
+  .row.g-4
+    .col-lg-7
+      .card-ui.p-4.mb-4
+        p.mb-4 #{t.description}
+        .row.g-3
+          - var facts = [['calendar', 'Thời gian', fmtDate(t.startDate) + (t.endDate !== t.startDate ? ' - ' + fmtDate(t.endDate) : '')], ['clock', 'Hạn đăng ký', fmtDate(t.regDeadline)], ['pin', 'Địa điểm', t.branch.name + ', ' + t.branch.address], ['users', 'Thể thức', (t.format || '') + ' · ' + t.teamSize + ' người/đội'], ['star', 'Trình độ', t.level === 'open' ? 'Mọi trình độ' : levels[t.level]], ['trophy', 'Giải thưởng', t.prize || 'Đang cập nhật']]
+          each f in facts
+            .col-sm-6
+              .d-flex.gap-2
+                +icon(f[0])(style='color:var(--accent);margin-top:.25rem')
+                div
+                  .small.text-muted #{f[1]}
+                  div(style='font-weight:600') #{f[2]}
+      .card-ui.p-4
+        .d-flex.justify-content-between.align-items-center.mb-3
+          h2.h5.mb-0 Đội đã đăng ký
+          span.text-muted #{teams.length}/#{t.maxTeams}
+        .progress-slim.mb-3: i(style='width:' + Math.min(100, Math.round(t.teamsCount / t.maxTeams * 100)) + '%')
+        if !teams.length
+          p.text-muted.mb-0 Chưa có đội nào, hãy là đội đầu tiên.
+        else
+          .row.g-2
+            each tm, i in teams
+              .col-sm-6
+                .d-flex.align-items-center.gap-2.p-2(style='border:1px solid var(--line);border-radius:12px')
+                  span.badge-line #{i + 1}
+                  span(style='font-weight:600') #{tm.teamName}
+    .col-lg-5
+      .card-ui.p-4(style='position:sticky;top:96px')
+        if mine
+          h2.h5 Đội của bạn: #{mine.teamName}
+          p.text-muted.small Thành viên: #{mine.members.join(', ')}
+          if t.state.key === 'open' || t.state.key === 'full'
+            form(method='post', action='/registrations/' + mine._id + '/cancel', data-confirm='Hủy đăng ký đội này?')
+              button.btn.btn-outline-danger.w-100(type='submit') Hủy đăng ký
+        else if t.state.key === 'open'
+          h2.h5 Đăng ký đội
+          p.text-muted.small Lệ phí #{money(t.fee)}/đội, đóng tại quầy khi đến thi đấu. Còn #{t.spotsLeft} suất.
+          if user
+            form(method='post', action='/tournaments/' + t.slug + '/register')
+              .mb-3
+                label.form-label(for='teamName') Tên đội
+                input.form-control#teamName(name='teamName', required, minlength='2', maxlength='40', placeholder='Ví dụ: Cầu Bay Xa')
+              .mb-3
+                label.form-label(for='members') Thành viên (#{t.teamSize} người, mỗi dòng một tên)
+                textarea.form-control#members(name='members', rows=Math.min(t.teamSize, 7), required)= user.name + '\n'
+              .mb-3
+                label.form-label(for='phone') Số điện thoại liên hệ
+                input.form-control#phone(name='phone', inputmode='tel', maxlength='15')
+              button.btn.btn-accent.w-100.btn-lg(type='submit') Đăng ký đội
+          else
+            a.btn.btn-accent.w-100.btn-lg(href='/login?next=/tournaments/' + t.slug) Đăng nhập để đăng ký
+        else
+          h2.h5 #{t.state.label}
+          p.text-muted.mb-0 #{t.state.key === 'full' ? 'Giải đã đủ đội. Bạn có thể theo dõi các giải khác.' : t.state.key === 'ongoing' ? 'Giải đang diễn ra, ghé sân cổ vũ nhé!' : 'Giải không còn nhận đăng ký.'}
+          a.btn.btn-ghost.w-100.mt-3(href='/tournaments') Xem giải khác

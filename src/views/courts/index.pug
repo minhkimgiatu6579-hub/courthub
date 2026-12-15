@@ -1,0 +1,48 @@
+extends ../layout
+
+block content
+  h1 Danh sách sân
+
+  form(method="GET", action="/courts")
+    div
+      label(for="branch") Chi nhánh
+      select#branch(name="branch")
+        option(value="") Tất cả chi nhánh
+        each b in branches
+          option(value=String(b._id), selected=(filters.branch === String(b._id)))= b.name
+
+    div
+      label(for="sport") Môn thể thao
+      select#sport(name="sport")
+        option(value="", selected=(!filters.sport)) Tất cả môn
+        option(value="badminton", selected=(filters.sport === 'badminton')) Cầu lông
+        option(value="pickleball", selected=(filters.sport === 'pickleball')) Pickleball
+        option(value="football", selected=(filters.sport === 'football')) Bóng đá mini
+
+    div
+      label(for="q") Tìm theo tên sân
+      input#q(type="text", name="q", value=filters.q, placeholder="Ví dụ: A - Sân 1")
+
+    button(type="submit") Lọc
+    a(href="/courts") Xóa lọc
+
+  p Tổng số sân hiển thị: #{courts.length}
+
+  if courts.length === 0
+    p Không tìm thấy sân phù hợp.
+  else
+    div
+      each court in courts
+        div(style="border: 1px solid #ccc; padding: 12px; margin-bottom: 12px;")
+          if court.image
+            img(src=court.image, alt=court.name, width="240")
+          h3= court.name
+          p
+            | Chi nhánh: #{court.branch ? court.branch.name : 'Chưa rõ'}
+          p
+            | Môn: #{court.sport === 'badminton' ? 'Cầu lông' : court.sport === 'pickleball' ? 'Pickleball' : 'Bóng đá mini'}
+            |  - #{court.indoor ? 'Trong nhà' : 'Ngoài trời'}
+          p
+            | Giá thường: #{(court.pricePerHour || 0).toLocaleString('vi-VN')}đ/giờ
+            |  | Cao điểm (17h-21h): #{(court.peakPrice || 0).toLocaleString('vi-VN')}đ/giờ
+          a(href=`/courts/${court._id}`) Xem chi tiết

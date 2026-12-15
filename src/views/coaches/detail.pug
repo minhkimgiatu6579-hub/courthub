@@ -1,0 +1,60 @@
+extends ../layout
+block content
+  nav.small.mb-3.mt-2: a(href='/coaches') ← Tất cả huấn luyện viên
+  .row.g-4
+    .col-lg-4
+      .card-ui.p-4(style='position:sticky;top:96px')
+        .coach-avatar.lg.mb-3 #{coach.name.trim().split(/\s+/).pop().charAt(0)}
+        h1.h3.mb-1 #{coach.name}
+        p.text-muted.mb-3 #{coach.branch.name} · #{coach.experienceYears} năm kinh nghiệm
+        .spec-mini.mb-3
+          each s in coach.sports
+            span.badge-soft #{C.SPORTS[s]}
+          each l in coach.levels
+            span.badge-line Dạy #{levels[l].toLowerCase()}
+        p #{coach.bio}
+        if coach.certificates
+          .d-flex.gap-2.small.text-muted.mb-3
+            +icon('star')
+            span #{coach.certificates}
+        .price.fs-4 #{money(coach.pricePerHour)} #[span.small.text-muted(style='font-weight:500') /giờ]
+    .col-lg-8
+      h2.h4 Chọn ngày và giờ học
+      .date-strip.mb-3
+        each d in days
+          a.date-chip(href='/coaches/' + coach._id + '?date=' + d.date, class=d.date === date ? 'active' : '')
+            | #{d.label}
+            b #{d.day}
+      .legend.mb-3
+        span #[i.lg-free] Trống
+        span #[i.lg-booked] Đã có lịch hoặc đã qua
+      form(method='post', action='/coaches/' + coach._id + '/request')
+        input(type='hidden', name='date', value=date)
+        .slot-grid.mb-4
+          each s in slots
+            if s.state === 'free'
+              div
+                input.slot-radio(type='radio', name='hour', value=s.hour, id='h' + s.hour, required)
+                label.slot.slot--free.w-100(for='h' + s.hour)
+                  b #{s.hour}h
+                  small Trống
+            else
+              .slot(class='slot--' + s.state)
+                b #{s.hour}h
+                small #{s.state === 'past' ? 'Đã qua' : 'Đã có lịch'}
+        .card-ui.p-4
+          .row.g-3
+            .col-md-4
+              label.form-label(for='sport') Môn học
+              select.form-select#sport(name='sport')
+                each s in coach.sports
+                  option(value=s) #{C.SPORTS[s]}
+            .col-md-8
+              label.form-label(for='note') Bạn muốn học gì? (không bắt buộc)
+              input.form-control#note(name='note', maxlength='200', placeholder='Ví dụ: sửa cách cầm vợt, học đánh đôi')
+          .d-flex.justify-content-between.align-items-center.flex-wrap.gap-3.mt-4
+            span.small.text-muted Buổi học 1 giờ tại #{coach.branch.name}. HLV sẽ xác nhận yêu cầu, bạn theo dõi ở "Lịch của tôi".
+            if user
+              button.btn.btn-accent.btn-lg(type='submit') Gửi yêu cầu
+            else
+              a.btn.btn-accent.btn-lg(href='/login?next=/coaches/' + coach._id) Đăng nhập để đặt lịch

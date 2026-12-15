@@ -1,0 +1,69 @@
+extends ../layout
+block content
+  .page-head
+    .eyebrow Danh sách sân
+    h1 #[em #{total} sân], #{branches.length} chi nhánh
+    p.lead-soft Chọn sân hợp ý, xem giờ trống và đặt chỉ trong vài giây.
+  - var only = (k, v) => q[k].length === 1 && q[k][0] === v && Object.keys(q).filter((x) => x !== k && x !== 'sort').every((x) => !q[x].length)
+  .quick-chips.mb-5
+    a.quick-chip(href='/courts?sport=badminton', class=only('sport', 'badminton') ? 'on' : '')
+      b Cầu lông
+      span từ 80.000đ/giờ
+    a.quick-chip(href='/courts?sport=pickleball', class=only('sport', 'pickleball') ? 'on' : '')
+      b Pickleball
+      span trong nhà và ngoài trời
+    a.quick-chip(href='/courts?sport=football', class=only('sport', 'football') ? 'on' : '')
+      b Bóng đá mini
+      span sân 5 người, mở đến 23h
+    a.quick-chip(href='/courts?type=indoor', class=only('type', 'indoor') ? 'on' : '')
+      b Sân trong nhà
+      span không lo mưa nắng
+  form#courtFilter(method='get', action='/courts', data-autosubmit)
+    .row.g-5
+      aside.col-lg-3
+        .filter-side
+          h4.mb-0 Lọc
+          h5 Môn
+          each label, key in C.SPORTS
+            .form-check
+              input.form-check-input(type='checkbox', name='sport', value=key, id='s-' + key, checked=q.sport.includes(key))
+              label.form-check-label(for='s-' + key) #{label}
+          hr
+          h5 Chi nhánh
+          each b in branches
+            .form-check
+              input.form-check-input(type='checkbox', name='branch', value=String(b._id), id='b-' + b._id, checked=q.branch.includes(String(b._id)))
+              label.form-check-label(for='b-' + b._id) #{b.name.replace('CourtHub ', '')}
+          hr
+          h5 Loại sân
+          .form-check
+            input.form-check-input(type='checkbox', name='type', value='indoor', id='t-in', checked=q.type.includes('indoor'))
+            label.form-check-label(for='t-in') Trong nhà
+          .form-check
+            input.form-check-input(type='checkbox', name='type', value='outdoor', id='t-out', checked=q.type.includes('outdoor'))
+            label.form-check-label(for='t-out') Ngoài trời
+          if q.sport.length || q.branch.length || q.type.length
+            a.btn.btn-ghost.btn-sm.mt-3(href='/courts') Xóa bộ lọc
+      .col-lg-9
+        .d-flex.justify-content-between.align-items-center.mb-4.gap-3.flex-wrap
+          span.text-muted #{courts.length} sân
+          .d-flex.align-items-center.gap-2
+            label.text-muted.small(for='sort') Sắp xếp:
+            select.form-select#sort(name='sort', style='width:auto')
+              option(value='featured', selected=q.sort === 'featured') Nổi bật
+              option(value='price-asc', selected=q.sort === 'price-asc') Giá thấp đến cao
+              option(value='price-desc', selected=q.sort === 'price-desc') Giá cao đến thấp
+              option(value='name', selected=q.sort === 'name') Tên sân
+        .row.g-4
+          each c, i in courts
+            .col-sm-6.col-xl-4.reveal(data-delay=String(i % 3))
+              a.court-tile(href='/courts/' + c._id)
+                .ph(style='background-image:' + photo(c), role='img', aria-label=c.name)
+                h3 #{c.name}
+                .sub #{c.branch.name.replace('CourtHub ', '')} · #{c.indoor ? 'Trong nhà' : 'Ngoài trời'}
+                .mt-1
+                  span.price #{money(c.pricePerHour)}
+                  span.text-muted.small  /giờ · cao điểm #{money(c.peakPrice)}
+          if !courts.length
+            .col-12
+              .alert.alert-secondary Không có sân phù hợp với bộ lọc.
