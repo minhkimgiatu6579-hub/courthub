@@ -13,18 +13,18 @@
       let html = '<thead><tr><th class="court-name">Sân</th>' + d.hours.map((h) => `<th>${h}h</th>`).join('') + '</tr></thead><tbody>';
       let freeTotal = 0;
       d.rows.forEach((r) => {
-        html += `<tr><td class="court-name"><b>${r.name}</b><div class="text-muted" style="font-size:.7rem">${r.branch} · ${r.indoor ? 'trong nhà' : 'ngoài trời'}</div></td>`;
+        html += `<tr><td class="court-name"><b>${esc(r.name)}</b><div class="text-muted" style="font-size:.7rem">${esc(r.branch)} · ${r.indoor ? 'trong nhà' : 'ngoài trời'}</div></td>`;
         r.cells.forEach((c) => {
           if (c.state === 'free') {
             freeTotal++;
-            html += `<td><a class="free" href="/courts/${r.id}?date=${d.date}" title="${r.name} ${c.hour}h">${Math.round(c.price / 1000)}</a></td>`;
-          } else html += `<td><span class="${c.state}"></span></td>`;
+            html += `<td><a class="free" href="/courts/${encodeURIComponent(r.id)}?date=${encodeURIComponent(d.date)}" title="${esc(r.name)} ${c.hour}h">${Math.round(c.price / 1000)}</a></td>`;
+          } else html += `<td><span class="${esc(c.state)}"></span></td>`;
         });
         html += '</tr>';
       });
       table.innerHTML = html + '</tbody>';
       el.count.textContent = `${d.rows.length} sân · ${freeTotal} khung giờ trống`;
-    } catch (e) { table.innerHTML = `<tr><td class="p-3 text-danger">${e.message}</td></tr>`; }
+    } catch (e) { table.innerHTML = `<tr><td class="p-3 text-danger">${esc(e.message)}</td></tr>`; }
   }
   [el.date, el.branch, el.sport].forEach((x) => x.addEventListener('change', load));
   load();

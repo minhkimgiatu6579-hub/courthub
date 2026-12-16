@@ -17,11 +17,41 @@ const isProd = process.env.NODE_ENV === 'production';
 if (isProd && !process.env.SESSION_SECRET) throw new Error('Thiếu SESSION_SECRET khi chạy thật (production)');
 app.set('trust proxy', 1);             // Render đứng sau proxy
 app.disable('x-powered-by');
-app.use(helmet({ contentSecurityPolicy: false, referrerPolicy: { policy: 'strict-origin-when-cross-origin' } }));   // các header bảo mật (CSP tắt vì trang có script inline)
+// Header bảo mật. CSP chỉ cho chạy script từ chính web (không script nội tuyến, không onerror=..., không eval),
+// nên kể cả khi có chữ độc lọt vào trang, trình duyệt cũng không chạy nó.
+app.use(helmet({
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+  contentSecurityPolicy: {
+    useDefaults: false,
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'"],
+      scriptSrcAttr: ["'none'"],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+      imgSrc: ["'self'", 'data:', 'https://images.unsplash.com', 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org'],
+      connectSrc: ["'self'"],
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"],
+      formAction: ["'self'"],
+      frameAncestors: ["'self'"]
+    }
+  }
+}));
 app.set('view engine', 'pug');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+
+// Lớp phòng thủ thứ hai: bỏ ký tự < > khỏi mọi chữ người dùng gửi lên (trừ mật khẩu),
+// để không ai lưu được thẻ HTML vào tên sân, tên đội, ghi chú...
+function stripTags(v, key) {
+  if (typeof v === 'string') return /password/i.test(key || '') ? v : v.replace(/[<>]/g, '');
+  if (Array.isArray(v)) return v.map((x) => stripTags(x, key));
+  if (v && typeof v === 'object') { for (const k of Object.keys(v)) v[k] = stripTags(v[k], k); return v; }
+  return v;
+}
+app.use((req, res, next) => { if (req.body && typeof req.body === 'object') stripTags(req.body); next(); });
 // File tĩnh nằm ở thư mục public/ ngoài cùng (Vercel phục vụ thư mục này qua CDN; chạy trên máy thì Express phục vụ).
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
@@ -120,6 +150,7 @@ function setup() {
 
 async function start() {
   await connectDB();
+  await require('./services/maintenance').runMaintenance();
   for (const m of Object.values(models)) await m.init();   // đảm bảo index (kể cả chống trùng) đã được tạo
   setup();
   setInterval(() => expireHolds().catch(() => {}), 60 * 1000);

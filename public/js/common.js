@@ -23,6 +23,9 @@ window.toast = function (msg, isError) {
   setTimeout(() => el.remove(), 4000);
 };
 
+// Thoát ký tự HTML: mọi chữ lấy từ dữ liệu (tên sân, chi nhánh...) phải qua hàm này trước khi ghép vào innerHTML.
+window.esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 window.money = (n) => Number(n || 0).toLocaleString('vi-VN') + 'đ';
 
 document.getElementById('themeBtn').addEventListener('click', () => {
@@ -63,7 +66,7 @@ window.makeMap = function (el, points, zoom) {
   const m = L.map(el, { scrollWheelZoom: false, attributionControl: true });
   // OpenStreetMap không cần khóa; trình duyệt gửi kèm nguồn trang (Referer) nên không bị chặn
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxZoom: 19 }).addTo(m);
-  const markers = points.filter((p) => p.lat && p.lng).map((p) => L.marker([p.lat, p.lng]).addTo(m).bindPopup(p.name));
+  const markers = points.filter((p) => p.lat && p.lng).map((p) => L.marker([p.lat, p.lng]).addTo(m).bindPopup(() => { const s = document.createElement('span'); s.textContent = p.name; return s; }));
   if (markers.length === 1 || zoom) m.setView([points[0].lat, points[0].lng], zoom || 15);
   else m.fitBounds(L.featureGroup(markers).getBounds().pad(0.25));
   return m;

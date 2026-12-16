@@ -489,6 +489,13 @@ async function chatWithRules(message, history, ctx) {
     const when = `${q.hour !== null ? q.hour + 'h ' : q.period ? 'buổi ' + q.period.name + ' ' : ''}${dayLabel(date).toLowerCase()}`;
     if (!r.courts.length) return `${note}Rất tiếc, ${when} không còn ${what} trống. Bạn thử giờ khác hoặc xem "Bảng giờ" nhé.`;
     let reply = `${note}${when.charAt(0).toUpperCase() + when.slice(1)} còn ${r.count} ${what} trống.`;
+    if (faq && faq.id === 'price') {   // khách hỏi giá: nói rõ giá thường và giá cao điểm của môn đó
+      const list = await Court.find({ status: 'active', ...(sport ? { sport } : {}) }).select('pricePerHour peakPrice').lean();
+      if (list.length) {
+        const lo = Math.min(...list.map((c) => c.pricePerHour)), hi = Math.max(...list.map((c) => c.peakPrice));
+        reply = `Giá ${what}: từ ${money(lo)}/giờ, giờ cao điểm (${C.PEAK_START}h-${C.PEAK_END}h, thứ bảy, chủ nhật) tới ${money(hi)}/giờ. ` + reply;
+      }
+    }
     if (rainWords || sport === 'football' || q.indoor === false || sport === 'pickleball') {
       const w = await tools.get_weather({ date, branch: q.branch }).catch(() => ({ available: false }));
       if (w.available && (rainWords || w.maxRain >= 50)) {

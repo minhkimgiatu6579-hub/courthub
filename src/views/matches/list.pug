@@ -4,8 +4,8 @@ block content
     div
       h2.mb-1 Kèo ghép
       p.text-muted.mb-0 Thiếu người? Tìm bạn chơi cùng trình độ. Muốn đăng kèo, hãy vào #[a(href='/bookings/mine') Lịch của tôi] và chọn lượt đã thanh toán.
-    form(method='get')
-      select.form-select(name='sport', onchange='this.form.submit()')
+    form(method='get', data-autosubmit)
+      select.form-select(name='sport')
         option(value='') Tất cả môn
         each label, key in C.SPORTS
           option(value=key, selected=key === sport) #{label}

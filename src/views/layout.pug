@@ -5,8 +5,7 @@ html(lang='vi', data-bs-theme='dark')
     meta(charset='utf-8')
     meta(name='viewport', content='width=device-width, initial-scale=1')
     title #{title} · CourtHub
-    script.
-      try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-bs-theme', t); } catch (e) {}
+    script(src='/js/theme-init.js')
     link(rel='preconnect', href='https://fonts.googleapis.com')
     link(rel='preconnect', href='https://fonts.gstatic.com', crossorigin)
     link(href='https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap', rel='stylesheet')
@@ -29,10 +28,19 @@ html(lang='vi', data-bs-theme='dark')
             ul.navbar-nav.mx-auto
               li.nav-item: a.nav-link(href='/courts', class=path.startsWith('/courts') ? 'active' : '') Sân
               li.nav-item: a.nav-link(href='/board', class=path === '/board' ? 'active' : '') Bảng giờ
-              li.nav-item: a.nav-link(href='/tournaments', class=path.startsWith('/tournaments') ? 'active' : '') Giải đấu
-              li.nav-item: a.nav-link(href='/coaches', class=path.startsWith('/coach') ? 'active' : '') Huấn luyện viên
-              li.nav-item: a.nav-link(href='/matches', class=path === '/matches' ? 'active' : '') Kèo ghép
-              li.nav-item: a.nav-link(href='/shop', class=path === '/shop' ? 'active' : '') Cửa hàng vợt
+              //- Việc chính (tìm và đặt sân) để ngoài; việc phụ gom vào 2 menu sổ xuống (progressive disclosure)
+              - var inCommunity = path.startsWith('/tournaments') || path.startsWith('/coach') || path === '/matches'
+              li.nav-item.dropdown
+                a.nav-link.dropdown-toggle(href='#', role='button', data-bs-toggle='dropdown', aria-expanded='false', class=inCommunity ? 'active' : '') Cộng đồng
+                ul.dropdown-menu
+                  li: a.dropdown-item(href='/tournaments') Giải đấu
+                  li: a.dropdown-item(href='/matches') Kèo ghép
+                  li: a.dropdown-item(href='/coaches') Huấn luyện viên
+              li.nav-item.dropdown
+                a.nav-link.dropdown-toggle(href='#', role='button', data-bs-toggle='dropdown', aria-expanded='false', class=path === '/shop' ? 'active' : '') Dịch vụ
+                ul.dropdown-menu
+                  li: a.dropdown-item(href='/shop') Cửa hàng vợt
+                  li: a.dropdown-item(href='#', data-open-chat) Trợ lý AI
             .d-flex.align-items-center.gap-2.mt-3.mt-xl-0
               button.icon-btn#themeBtn(type='button', title='Đổi giao diện sáng/tối', aria-label='Đổi giao diện sáng/tối')
                 +icon('sun')(class='when-dark')
